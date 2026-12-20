@@ -1,7 +1,9 @@
 import type { Request, Response } from "express";
+import healthService from "./health.service.ts";
 
 const getAllHealths = async (req: Request, res: Response) => {
-  res.send({ message: "This IS Health Route" });
+  const healths = healthService.getAllHealths();
+  res.send({ data: healths });
 };
 
 export default {
