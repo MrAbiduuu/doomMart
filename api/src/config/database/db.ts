@@ -14,3 +14,5 @@ export async function connectToMongoDB() {
     console.dir(err);
   }
 }
+
+export const collection = client.db("doommartdb");

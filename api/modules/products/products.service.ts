@@ -1,7 +1,11 @@
-import type { Products } from "./products.model.ts";
+import { collection } from "../../src/config/database/db.ts";
+import type { Product } from "./products.model.ts";
 
-const getAllProducts = (): Products => {
-  return { message: "This IS Products Route" };
+const productsCollection = collection.collection<Product>("products");
+
+const getAllProducts = async (): Promise<Product[]> => {
+  const products = await productsCollection.find().toArray();
+  return products;
 };
 
 export default {
