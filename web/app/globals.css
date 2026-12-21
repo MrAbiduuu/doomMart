@@ -48,72 +48,82 @@
 }
 
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
+    /* DoomMart "Eternal Winter" theme */
+    --doom-midnight-forest: #071c16;
+    --doom-deep-emerald: #103d2e;
+    --doom-antique-gold: #c5a35b;
+    --doom-champagne-gold: #e8d5a3;
+    --doom-glacier-blue: #75c9e8;
+    --doom-ice-blue: #c5eeff;
+    --doom-snow-white: #f1f5f3;
+    --doom-dark-surface: #10251e;
+
+    --background: #071c16;
+    --foreground: #f1f5f3;
+    --card: #10251e;
+    --card-foreground: #f1f5f3;
+    --popover: #10251e;
+    --popover-foreground: #f1f5f3;
+    --primary: #c5a35b;
+    --primary-foreground: #071c16;
+    --secondary: #103d2e;
+    --secondary-foreground: #f1f5f3;
+    --muted: #103d2e;
+    --muted-foreground: #c5eeff;
+    --accent: #163a2d;
+    --accent-foreground: #f1f5f3;
+    --destructive: #c86b5a;
+    --border: #c5a35b33;
+    --input: #c5a35b26;
+    --ring: #c5a35b;
+    --chart-1: #c5a35b;
+    --chart-2: #75c9e8;
+    --chart-3: #e8d5a3;
+    --chart-4: #c5eeff;
+    --chart-5: #4f8f7a;
     --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
+    --sidebar: #0b211a;
+    --sidebar-foreground: #f1f5f3;
+    --sidebar-primary: #c5a35b;
+    --sidebar-primary-foreground: #071c16;
+    --sidebar-accent: #163a2d;
+    --sidebar-accent-foreground: #f1f5f3;
+    --sidebar-border: #c5a35b33;
+    --sidebar-ring: #c5a35b;
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+    --background: #071c16;
+    --foreground: #f1f5f3;
+    --card: #10251e;
+    --card-foreground: #f1f5f3;
+    --popover: #10251e;
+    --popover-foreground: #f1f5f3;
+    --primary: #c5a35b;
+    --primary-foreground: #071c16;
+    --secondary: #103d2e;
+    --secondary-foreground: #f1f5f3;
+    --muted: #103d2e;
+    --muted-foreground: #c5eeff;
+    --accent: #163a2d;
+    --accent-foreground: #f1f5f3;
+    --destructive: #d07a69;
+    --border: #c5a35b33;
+    --input: #c5a35b26;
+    --ring: #c5a35b;
+    --chart-1: #c5a35b;
+    --chart-2: #75c9e8;
+    --chart-3: #e8d5a3;
+    --chart-4: #c5eeff;
+    --chart-5: #4f8f7a;
+    --sidebar: #0b211a;
+    --sidebar-foreground: #f1f5f3;
+    --sidebar-primary: #c5a35b;
+    --sidebar-primary-foreground: #071c16;
+    --sidebar-accent: #163a2d;
+    --sidebar-accent-foreground: #f1f5f3;
+    --sidebar-border: #c5a35b33;
+    --sidebar-ring: #c5a35b;
 }
 
 @layer base {
@@ -122,8 +132,45 @@
     }
   body {
     @apply bg-background text-foreground;
+    background-image:
+      radial-gradient(1200px 500px at 50% -10%, color-mix(in srgb, var(--doom-glacier-blue) 14%, transparent), transparent 70%),
+      radial-gradient(800px 300px at 85% 10%, color-mix(in srgb, var(--doom-antique-gold) 10%, transparent), transparent 70%);
+    min-height: 100svh;
     }
   html {
     @apply font-sans;
+    color-scheme: dark;
+    }
+  ::selection {
+    background: color-mix(in srgb, var(--doom-antique-gold) 35%, transparent);
+    color: var(--doom-snow-white);
+  }
+}
+/* DoomMart homepage atmosphere */
+.snow-particle {
+    animation-name: doom-snow-fall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    will-change: transform, opacity;
+}
+
+@keyframes doom-snow-fall {
+    0% {
+        transform: translate3d(0, -10px, 0);
+        opacity: 0;
+    }
+    10% {
+        opacity: 0.75;
+    }
+    100% {
+        transform: translate3d(-18px, 220px, 0);
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .snow-particle {
+        animation: none !important;
+        opacity: 0.35;
     }
 }

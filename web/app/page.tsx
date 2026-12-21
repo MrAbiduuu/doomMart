@@ -1,19 +1,26 @@
-import { Button } from "@/components/ui/button"
+import {
+  FeaturedProductsSection,
+  HomeCategories,
+  HomeCreatorCta,
+  HomeFinalCta,
+  HomeHero,
+  HomeValueProps,
+} from "@/components/home";
+import { getHomeProducts } from "@/lib/home/products";
 
-export default function Page() {
+export default async function HomePage() {
+  const { products, error } = await getHomeProducts();
+
   return (
-    <div className="flex min-h-svh p-6">
-      <div className="flex max-w-md min-w-0 flex-col gap-4 text-sm leading-loose">
-        <div>
-          <h1 className="font-medium">Project ready!</h1>
-          <p>You may now add components and start building.</p>
-          <p>We&apos;ve already added the button component for you.</p>
-          <Button className="mt-2">Button</Button>
-        </div>
-        <div className="font-mono text-xs text-muted-foreground">
-          (Press <kbd>d</kbd> to toggle dark mode)
-        </div>
+    <main>
+      <HomeHero />
+      <FeaturedProductsSection products={products} error={error} />
+      <div id="categories" className="scroll-mt-20">
+        <HomeCategories />
       </div>
-    </div>
-  )
+      <HomeValueProps />
+      <HomeCreatorCta />
+      <HomeFinalCta />
+    </main>
+  );
 }
