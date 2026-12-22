@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Coins, Globe, Palette } from "lucide-react";
 
+import { Reveal } from "@/components/motion/reveal";
 import { Button } from "@/components/ui/button";
 
 const perks = [
@@ -13,6 +14,7 @@ export function HomeCreatorCta() {
   return (
     <section className="border-b border-primary/15 bg-[#081a14]" aria-labelledby="creator-cta-heading">
       <div className="mx-auto max-w-7xl px-4 py-18 sm:px-6 sm:py-20 lg:px-8">
+        <Reveal y={28}>
         <div className="relative overflow-hidden rounded-3xl border border-primary/25 bg-[linear-gradient(135deg,#0f2d23_0%,#10251e_45%,#132f27_100%)] px-6 py-10 shadow-[0_24px_70px_-35px_rgba(0,0,0,0.95)] sm:px-10 sm:py-14">
           <div
             aria-hidden="true"
@@ -47,23 +49,25 @@ export function HomeCreatorCta() {
             </div>
 
             <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
-              {perks.map((perk) => {
+              {perks.map((perk, index) => {
                 const Icon = perk.icon;
                 return (
+                  <Reveal key={perk.label} delay={120 + index * 90} y={16}>
                   <div
-                    key={perk.label}
-                    className="flex items-center gap-4 rounded-xl border border-primary/15 bg-[#071c16]/35 px-4 py-4 backdrop-blur-sm"
+                    className="flex items-center gap-4 rounded-xl border border-primary/15 bg-[#071c16]/35 px-4 py-4 backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30"
                   >
                     <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-secondary/60">
                       <Icon className="size-4 text-primary" aria-hidden="true" />
                     </div>
                     <p className="text-sm font-medium text-foreground">{perk.label}</p>
                   </div>
+                  </Reveal>
                 );
               })}
             </div>
           </div>
         </div>
+        </Reveal>
       </div>
     </section>
   );

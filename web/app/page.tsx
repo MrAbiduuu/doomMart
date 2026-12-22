@@ -1,24 +1,30 @@
+import { Suspense } from "react";
+
 import {
   FeaturedProductsSection,
+  FeaturedProductsSkeleton,
   HomeCategories,
   HomeCreatorCta,
   HomeFinalCta,
   HomeHero,
   HomeValueProps,
+  TrendingNowSection,
 } from "@/components/home";
-import { getHomeProducts } from "@/lib/home/products";
 
-export default async function HomePage() {
-  const { products, error } = await getHomeProducts();
-
+export default function HomePage() {
   return (
     <main>
       <HomeHero />
-      <FeaturedProductsSection products={products} error={error} />
+      <Suspense fallback={<FeaturedProductsSkeleton />}>
+        <FeaturedProductsSection />
+      </Suspense>
       <div id="categories" className="scroll-mt-20">
         <HomeCategories />
       </div>
       <HomeValueProps />
+      <Suspense fallback={null}>
+        <TrendingNowSection />
+      </Suspense>
       <HomeCreatorCta />
       <HomeFinalCta />
     </main>

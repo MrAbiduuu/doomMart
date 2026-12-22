@@ -13,6 +13,8 @@ export interface Product {
   originalPrice?: number;
   rating: number;
   reviewCount: number;
+  imageURL?: string;
+  imageAlt?: string;
   isFeatured: boolean;
   status: ProductStatus;
 }

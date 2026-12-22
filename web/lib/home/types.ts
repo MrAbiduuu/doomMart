@@ -13,7 +13,10 @@ export interface Product {
   reviewCount?: number;
   isFeatured?: boolean;
   status?: ProductStatus;
+  imageURL?: string;
+  imageAlt?: string;
   thumbnail?: string;
+  image?: string;
   seller?: {
     name?: string;
     _id?: string;

@@ -11,10 +11,12 @@ function isRemoteSrc(src: string) {
 export function ProductImage({
   name,
   thumbnail,
+  imageAlt,
   fileType,
 }: {
   name: string;
   thumbnail?: string;
+  imageAlt?: string;
   fileType?: string;
 }) {
   return (
@@ -22,7 +24,7 @@ export function ProductImage({
       {thumbnail ? (
         <Image
           src={thumbnail}
-          alt={name}
+          alt={imageAlt || name}
           fill
           unoptimized={isRemoteSrc(thumbnail)}
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"

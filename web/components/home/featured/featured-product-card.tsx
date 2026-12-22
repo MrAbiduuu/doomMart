@@ -24,7 +24,12 @@ export function FeaturedProductCard({ product }: { product: Product }) {
         aria-label={`View ${product.name}`}
         tabIndex={-1}
       >
-        <ProductImage name={product.name} thumbnail={product.thumbnail} fileType={product.fileType} />
+        <ProductImage
+          name={product.name}
+          thumbnail={product.imageURL}
+          imageAlt={product.imageAlt}
+          fileType={product.fileType}
+        />
       </Link>
 
       <div className="flex flex-1 flex-col px-5 pt-5 pb-5">

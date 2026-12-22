@@ -9,6 +9,8 @@ import {
   Presentation,
 } from "lucide-react";
 
+import { Reveal } from "@/components/motion/reveal";
+
 const categories = [
   {
     name: "Developer Resources",
@@ -58,7 +60,7 @@ export function HomeCategories() {
   return (
     <section className="border-b border-primary/15 bg-background" aria-labelledby="categories-heading">
       <div className="mx-auto max-w-7xl px-4 py-18 sm:px-6 sm:py-20 lg:px-8">
-        <div className="max-w-2xl">
+        <Reveal y={20} className="max-w-2xl">
           <p className="text-xs font-semibold tracking-[0.24em] text-primary uppercase">Browse by category</p>
           <h2 id="categories-heading" className="mt-3 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
             Explore Your Arsenal
@@ -66,16 +68,16 @@ export function HomeCategories() {
           <p className="mt-4 text-base leading-7 text-muted-foreground">
             Everything you need to create, build, and innovate.
           </p>
-        </div>
+        </Reveal>
 
         <div className="mt-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {categories.map((category) => {
+          {categories.map((category, index) => {
             const Icon = category.icon;
             return (
+              <Reveal key={category.name} delay={index * 70} y={24}>
               <Link
-                key={category.name}
                 href={category.href}
-                className="group relative flex min-h-40 flex-col rounded-2xl border border-primary/15 bg-card/70 p-6 transition-all duration-200 hover:-translate-y-1 hover:border-primary/35 hover:bg-card hover:shadow-[0_18px_50px_-28px_rgba(0,0,0,0.95)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="group relative flex h-full min-h-40 flex-col rounded-2xl border border-primary/15 bg-card/70 p-6 transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/35 hover:bg-card hover:shadow-[0_18px_50px_-28px_rgba(0,0,0,0.95)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex size-11 items-center justify-center rounded-xl border border-primary/20 bg-secondary/70 text-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
@@ -92,6 +94,7 @@ export function HomeCategories() {
                   Browse category
                 </p>
               </Link>
+              </Reveal>
             );
           })}
         </div>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
+import { Reveal } from "@/components/motion/reveal";
 import { Button } from "@/components/ui/button";
 
 export function HomeFinalCta() {
@@ -14,7 +15,7 @@ export function HomeFinalCta() {
         <div className="absolute top-0 left-0 h-px w-full bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
       </div>
       <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-24 lg:px-8">
-        <div className="mx-auto max-w-3xl text-center">
+        <Reveal y={24} className="mx-auto max-w-3xl text-center">
           <p className="text-xs font-semibold tracking-[0.24em] text-primary uppercase">Ready when you are</p>
           <h2 id="final-cta-heading" className="mt-4 text-3xl font-semibold tracking-tight text-balance text-foreground sm:text-5xl">
             Your Next Great Creation Starts Here.
@@ -27,13 +28,13 @@ export function HomeFinalCta() {
               size="lg"
               render={<Link href="/explore" />}
               nativeButton={false}
-              className="h-11 bg-primary px-7 text-primary-foreground shadow-[0_10px_28px_-14px_rgba(197,163,91,0.95)] hover:bg-primary/90"
+              className="h-11 bg-primary px-7 text-primary-foreground shadow-[0_10px_28px_-14px_rgba(197,163,91,0.95)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-[0_16px_34px_-14px_rgba(197,163,91,0.95)]"
             >
               Explore DoomMart
               <ArrowRight className="size-4" aria-hidden="true" data-icon="inline-end" />
             </Button>
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );
