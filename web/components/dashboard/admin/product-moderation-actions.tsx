@@ -3,40 +3,119 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-export function ProductModerationActions({ productId, status }: { productId: string; status: string }) {
-  const router = useRouter();
-  const [busyAction, setBusyAction] = useState<string | null>(null);
-  const [error, setError] = useState("");
-  const pending = status.toLowerCase() === "pending";
+type ProductModerationActionsProps = {
+  productId: string;
+};
 
-  async function update(action: "approve" | "dismiss") {
-    setBusyAction(action);
-    setError("");
+const buttonBase = "rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors disabled:cursor-wait disabled:opacity-50";
+
+export function ProductModerationActions({ productId }: ProductModerationActionsProps) {
+  const router = useRouter();
+  const [mode, setMode] = useState<"reject" | null>(null);
+  const [reason, setReason] = useState("");
+  const [confirming, setConfirming] = useState<"archive" | "delete" | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
+  async function run(path: string, method: "PATCH" | "DELETE", body?: Record<string, unknown>) {
+    setBusy(true);
+    setMessage(null);
     try {
-      const response = await fetch(`/api/admin/products/${encodeURIComponent(productId)}/${action}`, { method: "POST" });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(typeof payload.message === "string" ? payload.message : "Product update failed.");
+      const response = await fetch(path, {
+        method,
+        headers: body ? { "content-type": "application/json" } : undefined,
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      if (!response.ok) {
+        const payload = (await response.json().catch(() => null)) as { message?: string } | null;
+        setMessage(payload?.message || "The action failed. Please try again.");
+        return false;
+      }
       router.refresh();
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Product update failed.");
+      return true;
+    } catch {
+      setMessage("The action failed. Please try again.");
+      return false;
     } finally {
-      setBusyAction(null);
+      setBusy(false);
+    }
+  }
+
+  async function moderateStatus(status: "approved" | "rejected") {
+    if (status === "rejected" && !reason.trim()) {
+      setMessage("A rejection reason is required.");
+      return;
+    }
+    const done = await run(`/api/admin/products/${encodeURIComponent(productId)}/status`, "PATCH", {
+      status,
+      ...(status === "rejected" ? { reason: reason.trim() } : {}),
+    });
+    if (done) {
+      setMode(null);
+      setReason("");
     }
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      {pending ? (
-        <>
-          <button type="button" onClick={() => update("approve")} disabled={busyAction !== null} className="rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground disabled:opacity-50">
-            {busyAction === "approve" ? "Approving…" : "Approve"}
-          </button>
-          <button type="button" onClick={() => update("dismiss")} disabled={busyAction !== null} className="rounded-lg border border-border px-3 py-2 text-xs font-semibold text-foreground hover:bg-muted disabled:opacity-50">
-            {busyAction === "dismiss" ? "Dismissing…" : "Dismiss"}
-          </button>
-        </>
+    <div className="flex min-w-[220px] flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" disabled={busy} onClick={() => void moderateStatus("approved")} className={`${buttonBase} border-primary/30 bg-primary/10 text-primary hover:bg-primary/20`}>
+          Approve
+        </button>
+        <button type="button" disabled={busy} onClick={() => setMode(mode === "reject" ? null : "reject")} className={`${buttonBase} border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20`}>
+          Reject
+        </button>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => {
+            if (confirming !== "archive") {
+              setConfirming("archive");
+              return;
+            }
+            void run(`/api/admin/products/${encodeURIComponent(productId)}`, "PATCH").then(() => setConfirming(null));
+          }}
+          className={`${buttonBase} border-border bg-background text-foreground hover:bg-muted`}
+        >
+          {confirming === "archive" ? "Confirm archive?" : "Archive"}
+        </button>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => {
+            if (confirming !== "delete") {
+              setConfirming("delete");
+              return;
+            }
+            void run(`/api/admin/products/${encodeURIComponent(productId)}`, "DELETE").then(() => setConfirming(null));
+          }}
+          className={`${buttonBase} border-destructive/30 bg-background text-destructive hover:bg-destructive/10`}
+        >
+          {confirming === "delete" ? "Confirm delete?" : "Delete"}
+        </button>
+      </div>
+
+      {mode === "reject" ? (
+        <div className="rounded-lg border border-destructive/25 bg-destructive/5 p-2">
+          <textarea
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+            rows={2}
+            placeholder="Rejection reason (required)"
+            className="w-full rounded-md border border-input bg-background px-2 py-1.5 text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          />
+          <div className="mt-1.5 flex gap-2">
+            <button type="button" disabled={busy} onClick={() => void moderateStatus("rejected")} className={`${buttonBase} border-destructive/30 bg-destructive/15 text-destructive`}>
+              Confirm rejection
+            </button>
+            <button type="button" onClick={() => { setMode(null); setReason(""); }} className={`${buttonBase} border-border bg-background text-foreground`}>
+              Cancel
+            </button>
+          </div>
+        </div>
       ) : null}
-      {error ? <p role="alert" className="w-full text-xs text-destructive">{error}</p> : null}
+
+      {message ? <p className="text-xs text-destructive">{message}</p> : null}
     </div>
   );
 }

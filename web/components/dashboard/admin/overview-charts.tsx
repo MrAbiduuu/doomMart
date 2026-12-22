@@ -20,6 +20,19 @@ export interface ChartPoint {
 
 const tickStyle = { fill: "var(--muted-foreground)", fontSize: 12 };
 
+const moneyFormatter = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 2,
+});
+
+const compactMoneyFormatter = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
+
 function formatMonth(month: string): string {
   if (/^\d{4}-\d{2}$/.test(month)) {
     const [year, monthNumber] = month.split("-").map(Number);
@@ -31,14 +44,23 @@ function formatMonth(month: string): string {
 export function AdminBarChart({
   data,
   color,
-  valueFormatter,
+  valueFormat = "number",
   emptyMessage,
 }: {
   data: ChartPoint[];
   color: string;
-  valueFormatter?: (value: number) => string;
+  valueFormat?: "number" | "money" | "compact-money";
   emptyMessage: string;
 }) {
+  const formatValue = (value: number): string => {
+    if (valueFormat === "money") {
+      return moneyFormatter.format(value);
+    }
+    if (valueFormat === "compact-money") {
+      return compactMoneyFormatter.format(value);
+    }
+    return String(value);
+  };
   if (data.length === 0) {
     return (
       <div className="flex h-56 items-center justify-center rounded-xl border border-dashed border-border bg-background/40 px-6 text-center">
@@ -61,7 +83,7 @@ export function AdminBarChart({
           />
           <YAxis
             allowDecimals={false}
-            tickFormatter={valueFormatter ? (value: number) => valueFormatter(value) : undefined}
+            tickFormatter={(value: number) => formatValue(value)}
             tick={tickStyle}
             tickLine={false}
             axisLine={false}
@@ -81,7 +103,7 @@ export function AdminBarChart({
                 <div className="rounded-lg border border-border bg-card px-3 py-2 text-xs shadow-md">
                   <p className="font-semibold text-foreground">{point.label}</p>
                   <p className="mt-1 text-muted-foreground">
-                    {valueFormatter ? valueFormatter(point.value) : point.value}
+                    {formatValue(point.value)}
                   </p>
                 </div>
               );

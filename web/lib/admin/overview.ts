@@ -264,7 +264,7 @@ export async function getAdminOverview(): Promise<AdminOverviewData> {
   const hasAnything =
     summary !== null ||
     charts !== null ||
-    (database !== null && (database.totalUsers > 0 || database.totalProducts > 0));
+    (database !== null && ((database.totalUsers ?? 0) > 0 || (database.totalProducts ?? 0) > 0));
 
   return {
     ...merged,

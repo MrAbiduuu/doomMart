@@ -1,6 +1,7 @@
 import "server-only";
 
 import { fetchAdminApi } from "./api";
+import { ADMIN_API_BASE_URL } from "./api";
 import { escapeRegex, getAdminDb, isRecord, sanitizeRecord, toIsoDate, toNumberValue, toStringValue } from "./mongo";
 
 export interface AdminProduct {
@@ -165,6 +166,34 @@ export async function getAdminProducts(options: AdminProductsQuery = {}): Promis
     }
   } catch {
     // Admin products endpoint unavailable: fall back to a direct read-only query.
+  }
+
+  // Older API deployments expose only the public catalog endpoint. It still lets
+  // the admin page show live approved listings while the DB fallback is attempted.
+  try {
+    const response = await fetch(`${ADMIN_API_BASE_URL}/api/v1/products`, { cache: "no-store" });
+    if (response.ok) {
+      const payload: unknown = await response.json();
+      const list = Array.isArray(payload)
+        ? payload
+        : isRecord(payload)
+          ? (Array.isArray(payload.products) ? payload.products : Array.isArray(payload.data) ? payload.data : [])
+          : [];
+      const normalized = list.map(normalizeProduct).filter((product): product is AdminProduct => product !== null);
+      const filtered = options.search?.trim()
+        ? normalized.filter((product) => `${product.name} ${product.sellerName} ${product.category}`.toLowerCase().includes(options.search!.trim().toLowerCase()))
+        : normalized;
+      const page = options.page && options.page > 0 ? options.page : 1;
+      const limit = options.limit && options.limit > 0 ? options.limit : 10;
+      return {
+        products: filtered.slice((page - 1) * limit, page * limit),
+        total: filtered.length,
+        counts: null,
+        error: null,
+      };
+    }
+  } catch {
+    // Keep trying the database source below.
   }
 
   return getProductsFromDatabase(options);

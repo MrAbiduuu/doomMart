@@ -1,3 +1,5 @@
-export default function AdminSellerApplicationsPage() {
-  return null;
+import { redirect } from "next/navigation";
+
+export default function AdminSellerApplicationsRedirectPage() {
+  redirect("/dashboard/admin/sellers");
 }

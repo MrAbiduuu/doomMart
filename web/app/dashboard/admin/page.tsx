@@ -5,12 +5,6 @@ import { StatCard } from "@/components/dashboard/seller/stat-card";
 import { getAdminOverview } from "@/lib/admin/overview";
 
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 });
-const compactMoney = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  notation: "compact",
-  maximumFractionDigits: 1,
-});
 
 function formatCount(value: number | null): string {
   return value === null ? "—" : String(value);
@@ -87,7 +81,7 @@ export default async function AdminOverviewPage() {
             <AdminBarChart
               data={overview.monthly.map((point) => ({ label: point.month, value: point.revenue }))}
               color="var(--chart-2)"
-              valueFormatter={(value) => compactMoney.format(value)}
+              valueFormat="compact-money"
               emptyMessage="No verified payments yet."
             />
           </div>
