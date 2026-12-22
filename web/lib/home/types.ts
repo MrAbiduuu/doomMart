@@ -11,6 +11,8 @@ export interface Product {
   originalPrice?: number | null;
   rating?: number;
   reviewCount?: number;
+  salesCount?: number;
+  fileSize?: string;
   isFeatured?: boolean;
   createdAt?: string | Date;
   status?: ProductStatus;

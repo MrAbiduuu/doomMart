@@ -34,6 +34,24 @@ function normalizeProducts(payload: unknown): Product[] {
   return [];
 }
 
+function normalizeProduct(payload: unknown): Product | null {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return null;
+  }
+
+  const record = payload as Record<string, unknown>;
+  if ("product" in record && record.product && typeof record.product === "object") {
+    return record.product as Product;
+  }
+  if ("data" in record && record.data && typeof record.data === "object" && !Array.isArray(record.data)) {
+    return record.data as Product;
+  }
+  if (typeof record.name === "string") {
+    return payload as Product;
+  }
+  return null;
+}
+
 export async function getHomeProducts(): Promise<ProductsResult> {
   try {
     const response = await fetch(`${API_BASE_URL}/api/v1/products`, {
@@ -52,6 +70,39 @@ export async function getHomeProducts(): Promise<ProductsResult> {
   } catch {
     return {
       products: [],
+      error:
+        "We couldn't connect to the product service. Make sure the API is running and try again.",
+    };
+  }
+}
+
+export async function getProductById(id: string): Promise<{ product: Product | null; error: string | null }> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/v1/products/${encodeURIComponent(id)}`, {
+      next: { revalidate: 60 },
+    });
+
+    if (response.status === 404) {
+      return { product: null, error: null };
+    }
+
+    if (!response.ok) {
+      return {
+        product: null,
+        error: `Unable to load this product right now (status ${response.status}).`,
+      };
+    }
+
+    const payload = (await response.json()) as unknown;
+    const product = normalizeProduct(payload);
+    if (!product) {
+      return { product: null, error: "The product data was not in the expected format." };
+    }
+
+    return { product, error: null };
+  } catch {
+    return {
+      product: null,
       error:
         "We couldn't connect to the product service. Make sure the API is running and try again.",
     };

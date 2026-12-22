@@ -16,13 +16,18 @@ export function DashboardNav({ items }: { items: DashboardNavItem[] }) {
   return (
     <nav aria-label="Dashboard menu" className="mt-4 space-y-1">
       {items.map((item) => {
-        const active =
-          item.href === pathname ||
-          (item.href !== "/dashboard/buyer" &&
-            item.href !== "/dashboard/seller" &&
-            item.href !== "/dashboard/admin" &&
-            pathname.startsWith(`${item.href}/`)) ||
-          (pathname === item.href);
+        const exact = pathname === item.href;
+        const isOverview = /\/dashboard\/(buyer|seller|admin)$/.test(item.href);
+        const nested =
+          !isOverview &&
+          pathname.startsWith(`${item.href}/`) &&
+          !items.some(
+            (other) =>
+              other.href !== item.href &&
+              other.href.length > item.href.length &&
+              (pathname === other.href || pathname.startsWith(`${other.href}/`))
+          );
+        const active = exact || nested;
 
         return (
           <Link
