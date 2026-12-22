@@ -64,9 +64,40 @@ export default function ContactPage() {
               <p className="mt-3 text-sm leading-7 text-muted-foreground">Please avoid sending passwords or payment card details by email. For an order question, include the order reference if you have it.</p>
             </div>
           </Reveal>
+          <Reveal delay={240}>
+            <div className="mt-8 rounded-2xl border border-primary/15 bg-card/50 p-5 sm:p-6">
+              <h3 className="text-sm font-semibold">Have a question about an order, license, or seller account?</h3>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">Send us a message and include any details that can help us understand your question.</p>
+            </div>
+          </Reveal>
         </div>
 
         <div className="space-y-4">
+          <Reveal>
+            <form action="mailto:hello@doommart.com" method="post" encType="text/plain" className="rounded-2xl border border-primary/20 bg-card/70 p-5 shadow-[0_20px_60px_-42px_rgba(117,201,232,0.35)] sm:p-7">
+              <div className="mb-6">
+                <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">Send a message</p>
+                <h2 className="mt-2 text-xl font-semibold">How can we help?</h2>
+              </div>
+              <div className="space-y-5">
+                <div>
+                  <label htmlFor="contact-name" className="mb-2 block text-sm font-medium">Your Name</label>
+                  <input id="contact-name" name="Your Name" type="text" autoComplete="name" required className="h-11 w-full rounded-lg border border-input bg-background/70 px-3 text-sm text-foreground outline-none transition focus:border-primary/60 focus:ring-2 focus:ring-ring/30" />
+                </div>
+                <div>
+                  <label htmlFor="contact-email" className="mb-2 block text-sm font-medium">Your Email</label>
+                  <input id="contact-email" name="Your Email" type="email" autoComplete="email" required className="h-11 w-full rounded-lg border border-input bg-background/70 px-3 text-sm text-foreground outline-none transition focus:border-primary/60 focus:ring-2 focus:ring-ring/30" />
+                </div>
+                <div>
+                  <label htmlFor="contact-message" className="mb-2 block text-sm font-medium">How can we help?</label>
+                  <textarea id="contact-message" name="Message" rows={6} required className="w-full resize-y rounded-lg border border-input bg-background/70 px-3 py-2.5 text-sm leading-6 text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-primary/60 focus:ring-2 focus:ring-ring/30" />
+                </div>
+                <Button type="submit" className="h-11 w-full bg-primary text-primary-foreground transition-all hover:-translate-y-0.5 hover:bg-primary/90 sm:w-auto sm:px-6">
+                  Send Message <ArrowRight className="size-4" aria-hidden="true" data-icon="inline-end" />
+                </Button>
+              </div>
+            </form>
+          </Reveal>
           {topics.map((topic, index) => {
             const Icon = topic.icon;
             return (
