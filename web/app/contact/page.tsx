@@ -110,7 +110,7 @@ export default function ContactPage() {
             );
           })}
           <Reveal delay={300}>
-            <div className="flex flex-col gap-4 rounded-2xl border border-primary/25 bg-[linear-gradient(130deg,rgba(16,61,46,0.6),rgba(16,37,30,0.75))] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <div className="flex flex-col gap-4 rounded-2xl border border-primary/25 bg-secondary/70 p-5 sm:flex-row sm:items-center sm:justify-between dark:bg-[linear-gradient(130deg,rgba(16,61,46,0.6),rgba(16,37,30,0.75))] sm:p-6">
               <div><p className="text-sm font-semibold">Ready to find your next tool?</p><p className="mt-1 text-sm text-muted-foreground">Explore the collection while we get your message.</p></div>
               <Button render={<Link href="/explore" />} nativeButton={false} className="w-fit bg-primary text-primary-foreground hover:bg-primary/90">Explore <ArrowRight className="size-4" aria-hidden="true" data-icon="inline-end" /></Button>
             </div>

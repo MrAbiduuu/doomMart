@@ -41,7 +41,7 @@ export function SearchBar({
       </label>
       <div
         className={cn(
-          "group flex w-full items-center gap-3 rounded-xl border border-primary/25 bg-[#0b211a]/85 shadow-[0_0_0_1px_rgba(117,201,232,0.06),0_16px_40px_-24px_rgba(0,0,0,0.9)] backdrop-blur-sm transition-colors focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-ring/40",
+          "group flex w-full items-center gap-3 rounded-xl border border-primary/25 bg-background/85 shadow-[0_0_0_1px_rgba(117,201,232,0.06),0_16px_40px_-24px_rgba(0,0,0,0.9)] backdrop-blur-sm transition-colors focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-ring/40 dark:bg-[#0b211a]/85",
           size === "lg" ? "px-4 py-3.5" : "px-3 py-2.5"
         )}
       >

@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
-import { Menu, Search, ShoppingCart, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Menu, Moon, Search, ShoppingCart, Sun, X } from "lucide-react";
+import { useTheme } from "next-themes";
 
 import DoomMartLogo from "@/app/DoomMartLogo.png";
 import { Button } from "@/components/ui/button";
@@ -20,6 +21,14 @@ const navLinks = [
 
 export function SiteNavbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const { resolvedTheme, setTheme } = useTheme();
+
+  useEffect(() => setMounted(true), []);
+
+  const isDark = resolvedTheme !== "light";
+  const themeLabel = isDark ? "Switch to light theme" : "Switch to dark theme";
+  const ThemeIcon = isDark ? Sun : Moon;
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-primary/20 bg-background/80 backdrop-blur-md shadow-[0_1px_0_0_rgba(197,163,91,0.14),0_10px_30px_-24px_rgba(0,0,0,0.9)]">
@@ -62,6 +71,16 @@ export function SiteNavbar() {
         </nav>
 
         <div className="hidden items-center gap-1 lg:flex">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={mounted ? themeLabel : "Change color theme"}
+            title={mounted ? themeLabel : "Change color theme"}
+            onClick={() => setTheme(isDark ? "light" : "dark")}
+            className="text-muted-foreground hover:bg-accent hover:text-primary"
+          >
+            {mounted ? <ThemeIcon className="size-4" aria-hidden="true" /> : <Sun className="size-4" aria-hidden="true" />}
+          </Button>
           <Button
             variant="ghost"
             size="icon"
@@ -130,6 +149,15 @@ export function SiteNavbar() {
             </Link>
           ))}
           <div className="mt-3 flex items-center gap-2 border-t border-primary/20 pt-4">
+            <Button
+              variant="outline"
+              className="flex-1"
+              aria-label={mounted ? themeLabel : "Change color theme"}
+              onClick={() => setTheme(isDark ? "light" : "dark")}
+            >
+              {mounted ? <ThemeIcon className="size-4" aria-hidden="true" data-icon="inline-start" /> : <Sun className="size-4" aria-hidden="true" data-icon="inline-start" />}
+              {mounted ? (isDark ? "Light theme" : "Dark theme") : "Theme"}
+            </Button>
             <Button
               variant="outline"
               render={<Link href="/explore" aria-label="Search products" />}

@@ -65,7 +65,7 @@ export default function AboutPage() {
             </Reveal>
           </div>
           <Reveal delay={180} y={30} className="relative">
-            <div className="relative overflow-hidden rounded-3xl border border-primary/25 bg-[linear-gradient(145deg,rgba(16,61,46,0.92),rgba(7,28,22,0.92))] p-7 shadow-[0_28px_80px_-42px_rgba(117,201,232,0.38)] sm:p-10">
+            <div className="relative overflow-hidden rounded-3xl border border-primary/25 bg-secondary/80 p-7 shadow-[0_28px_80px_-42px_rgba(117,201,232,0.38)] dark:bg-[linear-gradient(145deg,rgba(16,61,46,0.92),rgba(7,28,22,0.92))] sm:p-10">
               <div aria-hidden="true" className="absolute -right-12 -top-16 size-56 rounded-full border border-primary/20" />
               <div aria-hidden="true" className="absolute -right-4 -top-8 size-40 rounded-full border border-[#75c9e8]/20" />
               <div className="relative flex size-14 items-center justify-center rounded-2xl border border-primary/30 bg-background/60 text-primary shadow-[0_0_32px_-12px_rgba(197,163,91,0.65)]">

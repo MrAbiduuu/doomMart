@@ -26,7 +26,7 @@ const supportLinks = [
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-primary/20 bg-[#061612]">
+    <footer className="border-t border-primary/20 bg-secondary/30 dark:bg-[#061612]">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-[1.1fr_0.6fr_0.6fr_0.6fr]">
           <div>
