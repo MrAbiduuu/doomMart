@@ -13,6 +13,8 @@ const navLinks = [
   { label: "Home", href: "/" },
   { label: "Explore", href: "/explore" },
   { label: "Categories", href: "/#categories" },
+  { label: "About Us", href: "/about" },
+  { label: "Contact Us", href: "/contact" },
   { label: "Become a Seller", href: "/become-seller" },
 ] as const;
 
