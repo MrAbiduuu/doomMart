@@ -7,6 +7,8 @@ export interface Product {
   category?: string;
   fileType?: string;
   description?: string;
+  shortDescription?: string;
+  tags?: string[];
   price?: number | null;
   originalPrice?: number | null;
   rating?: number;

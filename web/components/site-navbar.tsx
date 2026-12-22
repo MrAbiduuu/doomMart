@@ -29,10 +29,9 @@ export function SiteNavbar() {
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
 
-  const mounted = typeof window !== "undefined";
   const isDark = (resolvedTheme ?? "dark") !== "light";
-  const themeLabel = mounted ? (isDark ? "Switch to light theme" : "Switch to dark theme") : "Change color theme";
-  const ThemeIcon = mounted && isDark ? Sun : Moon;
+  const themeLabel = isDark ? "Switch to light theme" : "Switch to dark theme";
+  const ThemeIcon = isDark ? Sun : Moon;
   const user = session?.user;
 
   async function handleSignOut() {
@@ -209,7 +208,7 @@ export function SiteNavbar() {
               onClick={() => setTheme(isDark ? "light" : "dark")}
             >
               <ThemeIcon className="size-4" aria-hidden="true" data-icon="inline-start" />
-              {mounted ? (isDark ? "Light theme" : "Dark theme") : "Theme"}
+              {isDark ? "Light theme" : "Dark theme"}
             </Button>
             <Button
               variant="outline"

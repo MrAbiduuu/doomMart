@@ -55,7 +55,7 @@ function normalizeProduct(payload: unknown): Product | null {
 export async function getHomeProducts(): Promise<ProductsResult> {
   try {
     const response = await fetch(`${API_BASE_URL}/api/v1/products`, {
-      next: { revalidate: 60 },
+      cache: "no-store",
     });
 
     if (!response.ok) {
@@ -79,7 +79,7 @@ export async function getHomeProducts(): Promise<ProductsResult> {
 export async function getProductById(id: string): Promise<{ product: Product | null; error: string | null }> {
   try {
     const response = await fetch(`${API_BASE_URL}/api/v1/products/${encodeURIComponent(id)}`, {
-      next: { revalidate: 60 },
+      cache: "no-store",
     });
 
     if (response.status === 404) {

@@ -8,7 +8,7 @@ import { ProductImage } from "./product-image";
 import { ProductPrice } from "./product-price";
 
 function getDescription(product: Product): string {
-  const description = product.description?.trim();
+  const description = product.shortDescription?.trim() || product.description?.trim();
   if (description) return description;
   return "A premium digital asset crafted for ambitious creators and builders.";
 }
