@@ -1,5 +1,5 @@
 import { betterAuth } from "better-auth";
-import { mongodbAdapter } from "better-auth/adapters/mongodb";
+import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { nextCookies } from "better-auth/next-js";
 
 import { getDb, getMongoClient } from "@/lib/db/mongodb";
@@ -8,6 +8,9 @@ let authInstancePromise: ReturnType<typeof createAuth> | null = null;
 
 async function createAuth() {
   const [db, client] = await Promise.all([getDb(), getMongoClient()]);
+
+  const googleClientId = process.env.GOOGLE_CLIENT_ID;
+  const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
 
   return betterAuth({
     appName: "DoomMart",
@@ -19,7 +22,19 @@ async function createAuth() {
       minPasswordLength: 6,
       autoSignIn: true,
     },
-    socialProviders: {},
+    user: {
+      modelName: "users",
+    },
+    socialProviders: {
+      ...(googleClientId && googleClientSecret
+        ? {
+            google: {
+              clientId: googleClientId,
+              clientSecret: googleClientSecret,
+            },
+          }
+        : {}),
+    },
     plugins: [nextCookies()],
     trustedOrigins: [
       process.env.BETTER_AUTH_URL,

@@ -2,8 +2,11 @@ import "server-only";
 
 import type { Product, ProductsResult } from "./types";
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "http://localhost:5000";
+const API_BASE_URL = (
+  process.env.API_URL ||
+  process.env.NEXT_PUBLIC_API_URL ||
+  "http://localhost:5000"
+).replace(/\/$/, "");
 
 function normalizeProducts(payload: unknown): Product[] {
   if (Array.isArray(payload)) {

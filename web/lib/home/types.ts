@@ -12,6 +12,7 @@ export interface Product {
   rating?: number;
   reviewCount?: number;
   isFeatured?: boolean;
+  createdAt?: string | Date;
   status?: ProductStatus;
   imageURL?: string;
   imageAlt?: string;

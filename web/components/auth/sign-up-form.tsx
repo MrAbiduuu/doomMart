@@ -9,6 +9,7 @@ import { GoogleIcon } from "@/components/auth/google-icon";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { authClient } from "@/lib/auth-client";
 
 type FieldErrors = {
   name?: string;
@@ -123,35 +124,25 @@ export function SignUpForm() {
     setErrors({});
 
     try {
-      const authBaseUrl = process.env.NEXT_PUBLIC_AUTH_BASE_URL;
-      if (!authBaseUrl) {
+      const { error } = await authClient.signUp.email({
+        name: name.trim(),
+        email: email.trim(),
+        password,
+        image: profileImage.trim(),
+        callbackURL: callbackUrl || "/",
+      });
+
+      if (error) {
         setErrors({
-          form: "Sign-up is not connected yet. Account creation will be available when the auth service is configured.",
+          form:
+            error.message ||
+            "Unable to create your account. Please review your details and try again.",
         });
         return;
       }
 
-      const response = await fetch(`${authBaseUrl.replace(/\/$/, "")}/api/v1/auth/sign-up/email`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({
-          name: name.trim(),
-          email: email.trim(),
-          image: profileImage.trim(),
-          password,
-          callbackURL: callbackUrl || "/dashboard",
-        }),
-      });
-
-      if (!response.ok) {
-        const data = (await response.json().catch(() => null)) as { message?: string } | null;
-        setErrors({ form: data?.message || "Unable to create your account. Please review your details and try again." });
-        return;
-      }
-
       setNotice("Account created successfully. Redirecting...");
-      router.push(callbackUrl || "/dashboard");
+      router.push(callbackUrl || "/");
       router.refresh();
     } catch {
       setErrors({ form: "Unable to create your account right now. Please try again." });
@@ -160,23 +151,31 @@ export function SignUpForm() {
     }
   }
 
-  function handleGoogleSignUp() {
+  async function handleGoogleSignUp() {
     setErrors({});
     setNotice(null);
-    const authBaseUrl = process.env.NEXT_PUBLIC_AUTH_BASE_URL;
-    if (!authBaseUrl) {
-      setErrors({
-        form: "Google sign-up is not connected yet. It will be available when the auth service is configured.",
-      });
-      return;
-    }
-
     setIsGoogleLoading(true);
-    const callback = callbackUrl || "/dashboard";
-    const url = new URL(`${authBaseUrl.replace(/\/$/, "")}/api/v1/auth/sign-in/social`);
-    url.searchParams.set("provider", "google");
-    url.searchParams.set("callbackURL", callback);
-    window.location.assign(url.toString());
+
+    try {
+      const { error } = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: callbackUrl || "/",
+        errorCallbackURL: "/sign-up",
+      });
+
+      if (error) {
+        setErrors({
+          form:
+            error.message ||
+            "Google sign-up is not available yet. Make sure Google OAuth is configured.",
+        });
+        setIsGoogleLoading(false);
+      }
+      // On success, Better Auth redirects the browser to the provider.
+    } catch {
+      setErrors({ form: "Unable to start Google sign-up right now. Please try again." });
+      setIsGoogleLoading(false);
+    }
   }
 
   return (

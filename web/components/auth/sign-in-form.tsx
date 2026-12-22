@@ -9,6 +9,7 @@ import { GoogleIcon } from "@/components/auth/google-icon";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { authClient } from "@/lib/auth-client";
 
 type FieldErrors = {
   email?: string;
@@ -71,29 +72,22 @@ export function SignInForm() {
     setErrors({});
 
     try {
-      const authBaseUrl = process.env.NEXT_PUBLIC_AUTH_BASE_URL;
-      if (!authBaseUrl) {
+      const { error } = await authClient.signIn.email({
+        email: email.trim(),
+        password,
+        callbackURL: callbackUrl || "/",
+        rememberMe: true,
+      });
+
+      if (error) {
         setErrors({
-          form: "Sign-in is not connected yet. Authentication will be available when the auth service is configured.",
+          form: error.message || "Unable to sign in. Please check your details and try again.",
         });
         return;
       }
 
-      const response = await fetch(`${authBaseUrl.replace(/\/$/, "")}/api/v1/auth/sign-in/email`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ email: email.trim(), password }),
-      });
-
-      if (!response.ok) {
-        const data = (await response.json().catch(() => null)) as { message?: string } | null;
-        setErrors({ form: data?.message || "Unable to sign in. Please check your details and try again." });
-        return;
-      }
-
       setNotice("Signed in successfully. Redirecting...");
-      router.push(callbackUrl || "/dashboard");
+      router.push(callbackUrl || "/");
       router.refresh();
     } catch {
       setErrors({ form: "Unable to sign in right now. Please try again." });
@@ -102,23 +96,31 @@ export function SignInForm() {
     }
   }
 
-  function handleGoogleSignIn() {
+  async function handleGoogleSignIn() {
     setErrors({});
     setNotice(null);
-    const authBaseUrl = process.env.NEXT_PUBLIC_AUTH_BASE_URL;
-    if (!authBaseUrl) {
-      setErrors({
-        form: "Google sign-in is not connected yet. It will be available when the auth service is configured.",
-      });
-      return;
-    }
-
     setIsGoogleLoading(true);
-    const callback = callbackUrl || "/dashboard";
-    const url = new URL(`${authBaseUrl.replace(/\/$/, "")}/api/v1/auth/sign-in/social`);
-    url.searchParams.set("provider", "google");
-    url.searchParams.set("callbackURL", callback);
-    window.location.assign(url.toString());
+
+    try {
+      const { error } = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: callbackUrl || "/",
+        errorCallbackURL: "/sign-in",
+      });
+
+      if (error) {
+        setErrors({
+          form:
+            error.message ||
+            "Google sign-in is not available yet. Make sure Google OAuth is configured.",
+        });
+        setIsGoogleLoading(false);
+      }
+      // On success, Better Auth redirects the browser to the provider.
+    } catch {
+      setErrors({ form: "Unable to start Google sign-in right now. Please try again." });
+      setIsGoogleLoading(false);
+    }
   }
 
   return (
