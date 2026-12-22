@@ -7,7 +7,8 @@ const items = [
   { label: "Overview", href: "/dashboard/seller" },
   { label: "My Products", href: "/dashboard/seller/products" },
   { label: "Add Product", href: "/dashboard/seller/products/new" },
-  { label: "Sales & Earnings", href: "/dashboard/seller/sales" },
+  { label: "Sales", href: "/dashboard/seller/sales" },
+  { label: "Earnings", href: "/dashboard/seller/earnings" },
   { label: "Reviews", href: "/dashboard/seller/reviews" },
 ];
 
