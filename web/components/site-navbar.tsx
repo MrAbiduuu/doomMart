@@ -2,12 +2,15 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { Menu, Moon, Search, ShoppingCart, Sun, X } from "lucide-react";
-import { useTheme } from "next-themes";
+import { useState } from "react";
+import { LogOut, Menu, Moon, Search, ShoppingCart, Sun, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+
+import { useTheme } from "@/components/theme-provider";
 
 import DoomMartLogo from "@/app/DoomMartLogo.png";
 import { Button } from "@/components/ui/button";
+import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
 const navLinks = [
@@ -21,14 +24,28 @@ const navLinks = [
 
 export function SiteNavbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const { resolvedTheme, setTheme } = useTheme();
+  const router = useRouter();
+  const { data: session, isPending } = authClient.useSession();
 
-  useEffect(() => setMounted(true), []);
+  const mounted = typeof window !== "undefined";
+  const isDark = (resolvedTheme ?? "dark") !== "light";
+  const themeLabel = mounted ? (isDark ? "Switch to light theme" : "Switch to dark theme") : "Change color theme";
+  const ThemeIcon = mounted && isDark ? Sun : Moon;
+  const user = session?.user;
 
-  const isDark = resolvedTheme !== "light";
-  const themeLabel = isDark ? "Switch to light theme" : "Switch to dark theme";
-  const ThemeIcon = isDark ? Sun : Moon;
+  async function handleSignOut() {
+    setSigningOut(true);
+    try {
+      await authClient.signOut();
+      setMobileOpen(false);
+      router.push("/");
+      router.refresh();
+    } finally {
+      setSigningOut(false);
+    }
+  }
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-primary/20 bg-background/80 backdrop-blur-md shadow-[0_1px_0_0_rgba(197,163,91,0.14),0_10px_30px_-24px_rgba(0,0,0,0.9)]">
@@ -74,12 +91,12 @@ export function SiteNavbar() {
           <Button
             variant="ghost"
             size="icon"
-            aria-label={mounted ? themeLabel : "Change color theme"}
-            title={mounted ? themeLabel : "Change color theme"}
+            aria-label={themeLabel}
+            title={themeLabel}
             onClick={() => setTheme(isDark ? "light" : "dark")}
             className="text-muted-foreground hover:bg-accent hover:text-primary"
           >
-            {mounted ? <ThemeIcon className="size-4" aria-hidden="true" /> : <Sun className="size-4" aria-hidden="true" />}
+            <ThemeIcon className="size-4" aria-hidden="true" />
           </Button>
           <Button
             variant="ghost"
@@ -100,21 +117,57 @@ export function SiteNavbar() {
             <ShoppingCart className="size-4" aria-hidden="true" />
           </Button>
           <div className="mx-1 h-5 w-px bg-primary/20" aria-hidden="true" />
-          <Button
-            variant="ghost"
-            render={<Link href="/sign-in" />}
-            nativeButton={false}
-            className="text-foreground/85 hover:bg-accent hover:text-primary"
-          >
-            Sign In
-          </Button>
-          <Button
-            render={<Link href="/sign-up" />}
-            nativeButton={false}
-            className="bg-primary text-primary-foreground shadow-[0_8px_20px_-12px_rgba(197,163,91,0.85)] hover:bg-primary/90"
-          >
-            Get Started
-          </Button>
+          {user ? (
+            <>
+              <Link
+                href="/dashboard"
+                className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-foreground/90 transition-colors hover:bg-accent/70 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label="Open dashboard"
+              >
+                {user.image ? (
+                  <img
+                    src={user.image}
+                    alt={user.name ? `${user.name} profile` : "User profile"}
+                    width={32}
+                    height={32}
+                    className="size-8 rounded-full border border-primary/30 object-cover"
+                  />
+                ) : (
+                  <span className="inline-flex size-8 items-center justify-center rounded-full border border-primary/30 bg-secondary text-xs font-semibold text-primary">
+                    {(user.name || user.email || "U").slice(0, 1).toUpperCase()}
+                  </span>
+                )}
+                <span className="max-w-28 truncate">{user.name || "Account"}</span>
+              </Link>
+              <Button
+                variant="ghost"
+                onClick={handleSignOut}
+                disabled={signingOut || isPending}
+                className="text-foreground/85 hover:bg-accent hover:text-primary"
+              >
+                <LogOut className="size-4" aria-hidden="true" data-icon="inline-start" />
+                {signingOut ? "Signing out..." : "Sign out"}
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button
+                variant="ghost"
+                render={<Link href="/sign-in" />}
+                nativeButton={false}
+                className="text-foreground/85 hover:bg-accent hover:text-primary"
+              >
+                Sign In
+              </Button>
+              <Button
+                render={<Link href="/sign-up" />}
+                nativeButton={false}
+                className="bg-primary text-primary-foreground shadow-[0_8px_20px_-12px_rgba(197,163,91,0.85)] hover:bg-primary/90"
+              >
+                Get Started
+              </Button>
+            </>
+          )}
         </div>
 
         <Button
@@ -152,10 +205,10 @@ export function SiteNavbar() {
             <Button
               variant="outline"
               className="flex-1"
-              aria-label={mounted ? themeLabel : "Change color theme"}
+              aria-label={themeLabel}
               onClick={() => setTheme(isDark ? "light" : "dark")}
             >
-              {mounted ? <ThemeIcon className="size-4" aria-hidden="true" data-icon="inline-start" /> : <Sun className="size-4" aria-hidden="true" data-icon="inline-start" />}
+              <ThemeIcon className="size-4" aria-hidden="true" data-icon="inline-start" />
               {mounted ? (isDark ? "Light theme" : "Dark theme") : "Theme"}
             </Button>
             <Button
@@ -180,23 +233,62 @@ export function SiteNavbar() {
             </Button>
           </div>
           <div className="mt-3 flex flex-col gap-2">
-            <Button
-              variant="outline"
-              render={<Link href="/sign-in" />}
-              nativeButton={false}
-              className="w-full justify-center"
-              onClick={() => setMobileOpen(false)}
-            >
-              Sign In
-            </Button>
-            <Button
-              render={<Link href="/sign-up" />}
-              nativeButton={false}
-              className="w-full justify-center"
-              onClick={() => setMobileOpen(false)}
-            >
-              Get Started
-            </Button>
+            {user ? (
+              <>
+                <Link
+                  href="/dashboard"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center gap-3 rounded-md border border-primary/20 bg-secondary/30 px-3 py-2 text-sm text-foreground hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {user.image ? (
+                    <img
+                      src={user.image}
+                      alt={user.name ? `${user.name} profile` : "User profile"}
+                      width={36}
+                      height={36}
+                      className="size-9 rounded-full border border-primary/30 object-cover"
+                    />
+                  ) : (
+                    <span className="inline-flex size-9 items-center justify-center rounded-full border border-primary/30 bg-secondary text-xs font-semibold text-primary">
+                      {(user.name || user.email || "U").slice(0, 1).toUpperCase()}
+                    </span>
+                  )}
+                  <span className="min-w-0">
+                    <span className="block truncate font-medium">{user.name || "Account"}</span>
+                    <span className="block truncate text-xs text-muted-foreground">Dashboard</span>
+                  </span>
+                </Link>
+                <Button
+                  variant="outline"
+                  className="w-full justify-center"
+                  onClick={handleSignOut}
+                  disabled={signingOut || isPending}
+                >
+                  <LogOut className="size-4" aria-hidden="true" data-icon="inline-start" />
+                  {signingOut ? "Signing out..." : "Sign out"}
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button
+                  variant="outline"
+                  render={<Link href="/sign-in" />}
+                  nativeButton={false}
+                  className="w-full justify-center"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  Sign In
+                </Button>
+                <Button
+                  render={<Link href="/sign-up" />}
+                  nativeButton={false}
+                  className="w-full justify-center"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  Get Started
+                </Button>
+              </>
+            )}
           </div>
         </nav>
       </div>

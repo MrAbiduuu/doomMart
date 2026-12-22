@@ -22,12 +22,12 @@ export function ProductPrice({
 
   return (
     <div className="flex items-baseline gap-2">
-      <span className="text-[1.35rem] font-semibold tracking-tight text-[#c5a35b]">{current}</span>
+      <span className="text-[1.35rem] font-semibold tracking-tight text-primary">{current}</span>
       {original && originalPrice !== price && (
         <span className="text-sm text-muted-foreground/75 line-through">{original}</span>
       )}
       {discount !== null && (
-        <span className="ml-1 text-[10px] font-medium tracking-wide text-[#75c9e8]">Save {discount}%</span>
+        <span className="ml-1 text-[10px] font-medium tracking-wide text-primary">Save {discount}%</span>
       )}
     </div>
   );

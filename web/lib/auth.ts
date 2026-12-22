@@ -24,6 +24,14 @@ async function createAuth() {
     },
     user: {
       modelName: "users",
+      additionalFields: {
+        role: {
+          type: "string",
+          required: false,
+          defaultValue: "buyer",
+          input: false,
+        },
+      },
     },
     socialProviders: {
       ...(googleClientId && googleClientSecret

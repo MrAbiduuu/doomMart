@@ -30,23 +30,23 @@ export function TrendingCarousel({ products }: { products: Product[] }) {
   }
 
   return (
-    <section className="overflow-hidden border-y border-primary/15 bg-[#0a100d]" aria-labelledby="trending-now-heading">
+    <section className="overflow-hidden border-y border-border bg-background" aria-labelledby="trending-now-heading">
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-18 lg:px-8">
         <Reveal y={20} className="flex items-end justify-between gap-5">
           <div>
-            <p className="mb-3 text-xs font-semibold tracking-[0.22em] text-[#75c9e8] uppercase">Loved by creators</p>
-            <h2 id="trending-now-heading" className="text-3xl font-bold tracking-tight text-[#f1f5f3] sm:text-[2rem]">
+            <p className="mb-3 text-xs font-semibold tracking-[0.22em] text-primary uppercase">Loved by creators</p>
+            <h2 id="trending-now-heading" className="text-3xl font-bold tracking-tight text-foreground sm:text-[2rem]">
               Trending Now
             </h2>
-            <p className="mt-3 text-sm leading-7 text-[#98a8a2] sm:text-[15px]">
+            <p className="mt-3 text-sm leading-7 text-muted-foreground sm:text-[15px]">
               The highest rated finds from across the marketplace.
             </p>
           </div>
           <div className="flex shrink-0 gap-2">
-            <button type="button" onClick={() => move(-1)} aria-label="Scroll trending products left" className="grid size-11 place-items-center rounded-full border border-[#c5a35b]/30 text-[#e8d5a3] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#c5a35b] hover:bg-[#103d2e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <button type="button" onClick={() => move(-1)} aria-label="Scroll trending products left" className="grid size-11 place-items-center rounded-full border border-border bg-card text-foreground transition-all duration-300 hover:-translate-y-0.5 hover:border-primary hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <ArrowLeft className="size-4" aria-hidden="true" />
             </button>
-            <button type="button" onClick={() => move(1)} aria-label="Scroll trending products right" className="grid size-11 place-items-center rounded-full border border-[#c5a35b]/30 text-[#e8d5a3] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#c5a35b] hover:bg-[#103d2e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <button type="button" onClick={() => move(1)} aria-label="Scroll trending products right" className="grid size-11 place-items-center rounded-full border border-border bg-card text-foreground transition-all duration-300 hover:-translate-y-0.5 hover:border-primary hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <ArrowRight className="size-4" aria-hidden="true" />
             </button>
           </div>
@@ -57,12 +57,12 @@ export function TrendingCarousel({ products }: { products: Product[] }) {
           {products.map((product, index) => {
             const image = imageFor(product);
             return (
-              <article key={product._id ?? product.slug ?? `${product.name}-${index}`} className="group relative h-[340px] min-w-[86%] snap-start overflow-hidden rounded-2xl border border-white/10 bg-[#10251e] sm:h-[390px] sm:min-w-[62%] lg:min-w-[48%]">
+              <article key={product._id ?? product.slug ?? `${product.name}-${index}`} className="group relative h-[340px] min-w-[86%] snap-start overflow-hidden rounded-2xl border border-border bg-card sm:h-[390px] sm:min-w-[62%] lg:min-w-[48%]">
                 <Link href={productHref(product)} className="absolute inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset" aria-label={`View ${product.name}`}>
                   {image ? (
                     <Image src={image} alt={product.imageAlt || product.name} fill unoptimized sizes="(max-width: 640px) 86vw, (max-width: 1024px) 62vw, 48vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
                   ) : (
-                    <div className="h-full bg-[radial-gradient(ellipse_at_top,rgba(117,201,232,0.2),transparent_55%),linear-gradient(135deg,#14392c,#071c16)]" />
+                    <div className="h-full bg-gradient-to-br from-secondary via-background to-accent" />
                   )}
                   <div className="absolute inset-0 bg-gradient-to-t from-[#071c16] via-[#071c16]/30 to-transparent" />
                   <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8">

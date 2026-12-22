@@ -20,7 +20,7 @@ export function ProductImage({
   fileType?: string;
 }) {
   return (
-    <div className="relative aspect-[4/3.15] overflow-hidden bg-[#0a1713]">
+    <div className="relative aspect-[4/3.15] overflow-hidden bg-secondary">
       {thumbnail ? (
         <Image
           src={thumbnail}
@@ -31,10 +31,10 @@ export function ProductImage({
           className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.045]"
         />
       ) : (
-        <div className="flex h-full w-full items-center justify-center bg-[radial-gradient(ellipse_at_top,rgba(117,201,232,0.16),transparent_52%),linear-gradient(180deg,#14392c_0%,#0a1a15_100%)]">
+        <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-secondary via-background to-accent">
           <div className="flex flex-col items-center gap-3 px-6 text-center">
-            <div className="rounded-2xl border border-primary/20 bg-[#071c16]/35 p-4 shadow-[0_0_0_1px_rgba(117,201,232,0.06)]">
-              <Package className="size-8 text-primary/85" aria-hidden="true" />
+            <div className="rounded-2xl border border-primary/20 bg-background/70 p-4 shadow-sm">
+              <Package className="size-8 text-primary" aria-hidden="true" />
             </div>
             <span className="text-[11px] font-medium tracking-[0.18em] text-muted-foreground uppercase">
               DoomMart Digital Asset
@@ -45,7 +45,7 @@ export function ProductImage({
 
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#071c16]/55 via-transparent to-[#071c16]/10"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-foreground/20 via-transparent to-foreground/5"
       />
       <div
         aria-hidden="true"

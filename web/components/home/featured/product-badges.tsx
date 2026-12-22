@@ -10,7 +10,7 @@ export function ProductFileBadge({ fileType }: { fileType: string }) {
 
 export function ProductCategoryBadge({ category }: { category: string }) {
   return (
-    <span className="inline-flex items-center rounded-full border border-primary/15 bg-[#103d2e]/70 px-2.5 py-1 text-[10px] font-medium tracking-wide text-[#dbe7e2]">
+    <span className="inline-flex items-center rounded-full border border-primary/20 bg-secondary px-2.5 py-1 text-[10px] font-medium tracking-wide text-secondary-foreground">
       {category}
     </span>
   );
@@ -32,8 +32,8 @@ export function ProductRating({
 
   return (
     <div className="inline-flex items-center gap-1.5 text-[11px]">
-      <Star className="size-3.5 fill-[#e8d5a3] text-[#e8d5a3]" aria-hidden="true" />
-      {hasRating && <span className="font-medium text-[#e8d5a3]">{rating.toFixed(1)}</span>}
+      <Star className="size-3.5 fill-primary text-primary" aria-hidden="true" />
+      {hasRating && <span className="font-medium text-primary">{rating.toFixed(1)}</span>}
       {hasReviews && <span className="text-muted-foreground">({reviewCount})</span>}
     </div>
   );
