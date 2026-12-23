@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 
 export function ProductArchiveButton({ productId }: { productId: string }) {
   const router = useRouter();
@@ -12,18 +13,24 @@ export function ProductArchiveButton({ productId }: { productId: string }) {
   async function archive() {
     setBusy(true);
     setMessage(null);
+    const toastId = toast.loading("Archiving product...");
     try {
       const response = await fetch(`/api/seller/products/${encodeURIComponent(productId)}/archive`, {
         method: "PATCH",
       });
       if (!response.ok) {
-        setMessage("Could not archive this product.");
+        const msg = "Could not archive this product.";
+        setMessage(msg);
+        toast.error(msg, { id: toastId });
         return;
       }
       setConfirming(false);
+      toast.success("Product archived.", { id: toastId });
       router.refresh();
     } catch {
-      setMessage("Could not archive this product.");
+      const msg = "Could not archive this product.";
+      setMessage(msg);
+      toast.error(msg, { id: toastId });
     } finally {
       setBusy(false);
     }
@@ -59,18 +66,24 @@ export function ProductDeleteButton({ productId }: { productId: string }) {
   async function remove() {
     setBusy(true);
     setMessage(null);
+    const toastId = toast.loading("Deleting product...");
     try {
       const response = await fetch(`/api/seller/products/${encodeURIComponent(productId)}`, {
         method: "DELETE",
       });
       if (!response.ok) {
-        setMessage("Could not delete this product.");
+        const msg = "Could not delete this product.";
+        setMessage(msg);
+        toast.error(msg, { id: toastId });
         return;
       }
       setConfirming(false);
+      toast.success("Product deleted.", { id: toastId });
       router.refresh();
     } catch {
-      setMessage("Could not delete this product.");
+      const msg = "Could not delete this product.";
+      setMessage(msg);
+      toast.error(msg, { id: toastId });
     } finally {
       setBusy(false);
     }

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ArrowRight, LoaderCircle, LockKeyhole } from "lucide-react";
+import { toast } from "sonner";
 
 export function CartCheckoutButton({ disabled = false }: { disabled?: boolean }) {
   const router = useRouter();
@@ -12,6 +13,7 @@ export function CartCheckoutButton({ disabled = false }: { disabled?: boolean })
   async function checkout() {
     setBusy(true);
     setError(null);
+    const toastId = toast.loading("Preparing secure checkout...");
     try {
       const response = await fetch("/api/checkout", {
         method: "POST",
@@ -21,15 +23,19 @@ export function CartCheckoutButton({ disabled = false }: { disabled?: boolean })
       const payload = (await response.json().catch(() => null)) as { url?: string; message?: string } | null;
 
       if (response.status === 401) {
+        toast.info("Please sign in to continue to checkout.", { id: toastId });
         router.push(`/sign-in?callbackUrl=${encodeURIComponent("/cart")}`);
         return;
       }
       if (!response.ok || !payload?.url) {
         throw new Error(payload?.message || "We couldn't start secure checkout. Please try again.");
       }
+      toast.success("Redirecting to Stripe checkout...", { id: toastId });
       window.location.assign(payload.url);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "We couldn't start secure checkout. Please try again.");
+      const msg = cause instanceof Error ? cause.message : "We couldn't start secure checkout. Please try again.";
+      setError(msg);
+      toast.error(msg, { id: toastId });
       setBusy(false);
     }
   }

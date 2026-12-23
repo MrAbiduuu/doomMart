@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { LoaderCircle, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 
 export function DeleteReviewButton({ productId }: { productId: string }) {
   const router = useRouter();
@@ -11,10 +12,12 @@ export function DeleteReviewButton({ productId }: { productId: string }) {
 
   async function remove() {
     if (!window.confirm("Remove your review for this product?")) {
+      toast.info("Review deletion cancelled.");
       return;
     }
     setBusy(true);
     setError(null);
+    const toastId = toast.loading("Deleting review...");
     try {
       const response = await fetch(`/api/products/${encodeURIComponent(productId)}/reviews`, {
         method: "DELETE",
@@ -23,9 +26,12 @@ export function DeleteReviewButton({ productId }: { productId: string }) {
       if (!response.ok) {
         throw new Error(payload?.message || "Couldn't remove your review.");
       }
+      toast.success("Review deleted.", { id: toastId });
       router.refresh();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Couldn't remove your review.");
+      const msg = cause instanceof Error ? cause.message : "Couldn't remove your review.";
+      setError(msg);
+      toast.error(msg, { id: toastId });
     } finally {
       setBusy(false);
     }

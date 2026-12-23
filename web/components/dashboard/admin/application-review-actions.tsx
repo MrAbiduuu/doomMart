@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 
 const buttonBase = "rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors disabled:cursor-wait disabled:opacity-50";
 
@@ -30,7 +31,8 @@ export function ApplicationReviewActions({
       });
       if (!response.ok) {
         const payload = (await response.json().catch(() => null)) as { message?: string } | null;
-        setMessage(payload?.message || "The action failed. Please try again.");
+        const msg = payload?.message || "The action failed. Please try again.";
+        setMessage(msg);
         return false;
       }
       router.refresh();
@@ -46,25 +48,36 @@ export function ApplicationReviewActions({
   async function approve() {
     if (!confirmingApprove) {
       setConfirmingApprove(true);
+      toast.info("Click 'Confirm approve?' again to approve this seller request.");
       return;
     }
+    const toastId = toast.loading("Approving seller request...");
     const done = await run(`/api/admin/seller-applications/${encodeURIComponent(applicationId)}/approve`);
     if (done) {
       setConfirmingApprove(false);
+      toast.success("Seller request approved.", { id: toastId });
+    } else {
+      toast.error("Could not approve the seller request.", { id: toastId });
     }
   }
 
   async function reject() {
     if (!reason.trim()) {
-      setMessage("A rejection reason is required.");
+      const msg = "A rejection reason is required.";
+      setMessage(msg);
+      toast.warning(msg);
       return;
     }
+    const toastId = toast.loading("Rejecting seller request...");
     const done = await run(`/api/admin/seller-applications/${encodeURIComponent(applicationId)}/reject`, {
       reason: reason.trim(),
     });
     if (done) {
       setRejecting(false);
       setReason("");
+      toast.success("Seller request rejected.", { id: toastId });
+    } else {
+      toast.error("Could not reject the seller request.", { id: toastId });
     }
   }
 

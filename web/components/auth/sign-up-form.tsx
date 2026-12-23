@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Eye, EyeOff, LoaderCircle, UserPlus } from "lucide-react";
+import { toast } from "sonner";
 
 import { GoogleIcon } from "@/components/auth/google-icon";
 import { Button } from "@/components/ui/button";
@@ -118,10 +119,14 @@ export function SignUpForm() {
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setNotice(null);
-    if (!validate()) return;
+    if (!validate()) {
+      toast.warning("Please fix the highlighted fields before creating your account.");
+      return;
+    }
 
     setIsSubmitting(true);
     setErrors({});
+    const toastId = toast.loading("Creating your account...");
 
     try {
       const { error } = await authClient.signUp.email({
@@ -133,19 +138,22 @@ export function SignUpForm() {
       });
 
       if (error) {
-        setErrors({
-          form:
-            error.message ||
-            "Unable to create your account. Please review your details and try again.",
-        });
+        const message =
+          error.message ||
+          "Unable to create your account. Please review your details and try again.";
+        setErrors({ form: message });
+        toast.error(message, { id: toastId });
         return;
       }
 
       setNotice("Account created successfully. Redirecting...");
+      toast.success("Account created successfully. Redirecting...", { id: toastId });
       router.push(callbackUrl || "/");
       router.refresh();
     } catch {
-      setErrors({ form: "Unable to create your account right now. Please try again." });
+      const message = "Unable to create your account right now. Please try again.";
+      setErrors({ form: message });
+      toast.error(message, { id: toastId });
     } finally {
       setIsSubmitting(false);
     }
@@ -155,6 +163,7 @@ export function SignUpForm() {
     setErrors({});
     setNotice(null);
     setIsGoogleLoading(true);
+    const toastId = toast.loading("Connecting to Google...");
 
     try {
       const { error } = await authClient.signIn.social({
@@ -164,16 +173,20 @@ export function SignUpForm() {
       });
 
       if (error) {
-        setErrors({
-          form:
-            error.message ||
-            "Google sign-up is not available yet. Make sure Google OAuth is configured.",
-        });
+        const message =
+          error.message ||
+          "Google sign-up is not available yet. Make sure Google OAuth is configured.";
+        setErrors({ form: message });
+        toast.error(message, { id: toastId });
         setIsGoogleLoading(false);
+        return;
       }
+      toast.success("Redirecting to Google...", { id: toastId });
       // On success, Better Auth redirects the browser to the provider.
     } catch {
-      setErrors({ form: "Unable to start Google sign-up right now. Please try again." });
+      const message = "Unable to start Google sign-up right now. Please try again.";
+      setErrors({ form: message });
+      toast.error(message, { id: toastId });
       setIsGoogleLoading(false);
     }
   }

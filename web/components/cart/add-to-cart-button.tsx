@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Check, LoaderCircle, ShoppingCart } from "lucide-react";
+import { toast } from "sonner";
 
 import { notifyCartUpdated } from "@/components/cart/use-cart-count";
 import { cn } from "@/lib/utils";
@@ -24,6 +25,7 @@ export function AddToCartButton({ productId, productName, variant = "full", clas
   async function addToCart() {
     setBusy(true);
     setError(null);
+    const toastId = toast.loading("Adding to cart...");
     try {
       const response = await fetch("/api/cart", {
         method: "POST",
@@ -33,6 +35,7 @@ export function AddToCartButton({ productId, productName, variant = "full", clas
       const payload = (await response.json().catch(() => null)) as { message?: string } | null;
 
       if (response.status === 401) {
+        toast.info("Please sign in to add items to your cart.", { id: toastId });
         router.push(`/sign-in?callbackUrl=${encodeURIComponent(window.location.pathname)}`);
         return;
       }
@@ -42,10 +45,13 @@ export function AddToCartButton({ productId, productName, variant = "full", clas
 
       setAdded(true);
       notifyCartUpdated();
+      toast.success(productName ? `${productName} added to cart.` : "Added to cart.", { id: toastId });
       router.refresh();
       window.setTimeout(() => setAdded(false), 2500);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Couldn't add this to your cart.");
+      const msg = cause instanceof Error ? cause.message : "Couldn't add this to your cart.";
+      setError(msg);
+      toast.error(msg, { id: toastId });
     } finally {
       setBusy(false);
     }
@@ -80,7 +86,7 @@ export function AddToCartButton({ productId, productName, variant = "full", clas
         onClick={() => void addToCart()}
         disabled={busy}
         className={cn(
-          "inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-primary/40 bg-secondary/40 px-6 text-sm font-semibold text-foreground transition hover:-translate-y-0.5 hover:border-primary hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-wait disabled:opacity-70 sm:w-auto",
+          "inline-flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-primary/40 bg-secondary/40 px-6 text-sm font-semibold whitespace-nowrap text-foreground transition hover:-translate-y-0.5 hover:border-primary hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-wait disabled:opacity-70 sm:w-auto",
           added && "border-primary bg-primary/10 text-primary"
         )}
       >

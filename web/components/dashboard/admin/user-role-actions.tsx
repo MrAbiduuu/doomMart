@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 
 import { APP_ROLES, type AppRole } from "@/lib/rbac";
 
@@ -27,6 +28,7 @@ export function UserRoleActions({ userId, role, blocked }: { userId: string; rol
     setStatusBusy(true);
     setStatusMessage(null);
     setStatusFailed(false);
+    const toastId = toast.loading(blocked ? "Unblocking user..." : "Blocking user...");
     try {
       const response = await fetch(`/api/admin/users/${encodeURIComponent(userId)}/status`, {
         method: "PATCH",
@@ -35,24 +37,35 @@ export function UserRoleActions({ userId, role, blocked }: { userId: string; rol
       });
       const payload = (await response.json().catch(() => null)) as { message?: string } | null;
       if (!response.ok) {
+        const msg = payload?.message || "Could not update the account status.";
         setStatusFailed(true);
-        setStatusMessage(payload?.message || "Could not update the account status.");
+        setStatusMessage(msg);
+        toast.error(msg, { id: toastId });
         return;
       }
-      setStatusMessage(payload?.message || "Account status updated.");
+      const msg = payload?.message || "Account status updated.";
+      setStatusMessage(msg);
+      toast.success(msg, { id: toastId });
       router.refresh();
     } catch {
+      const msg = "Could not update the account status.";
       setStatusFailed(true);
-      setStatusMessage("Could not update the account status.");
+      setStatusMessage(msg);
+      toast.error(msg, { id: toastId });
     } finally {
       setStatusBusy(false);
     }
   }
 
   async function save() {
+    if (!dirty) {
+      toast.info("Select a different role before saving.");
+      return;
+    }
     setBusy(true);
     setMessage(null);
     setFailed(false);
+    const toastId = toast.loading("Updating user role...");
     try {
       const response = await fetch(`/api/admin/users/${encodeURIComponent(userId)}/role`, {
         method: "PATCH",
@@ -61,15 +74,21 @@ export function UserRoleActions({ userId, role, blocked }: { userId: string; rol
       });
       const payload = (await response.json().catch(() => null)) as { message?: string } | null;
       if (!response.ok) {
+        const msg = payload?.message || "Could not update the role.";
         setFailed(true);
-        setMessage(payload?.message || "Could not update the role.");
+        setMessage(msg);
+        toast.error(msg, { id: toastId });
         return;
       }
-      setMessage(payload?.message || "Role updated.");
+      const msg = payload?.message || "Role updated.";
+      setMessage(msg);
+      toast.success(msg, { id: toastId });
       router.refresh();
     } catch {
+      const msg = "Could not update the role.";
       setFailed(true);
-      setMessage("Could not update the role.");
+      setMessage(msg);
+      toast.error(msg, { id: toastId });
     } finally {
       setBusy(false);
     }

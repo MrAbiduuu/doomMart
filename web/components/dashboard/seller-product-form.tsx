@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 
 const defaultCategories = ["UI Kits", "Templates", "Graphics", "Fonts", "Audio", "Video", "3D Assets", "Developer Tools", "Other"];
 
@@ -45,6 +46,7 @@ export function SellerProductForm({ product }: SellerProductFormProps) {
     setMessage(null);
 
     const form = event.currentTarget;
+    const toastId = toast.loading(isEditing ? "Updating product..." : "Creating product...");
     try {
       const response = await fetch(
         isEditing && product ? `/api/seller/products/${encodeURIComponent(product._id)}` : "/api/seller/products",
@@ -57,15 +59,20 @@ export function SellerProductForm({ product }: SellerProductFormProps) {
       if (!response.ok) throw new Error(payload.message || (isEditing ? "Product update failed." : "Product submission failed."));
 
       if (isEditing) {
+        toast.success(`${payload.product?.name || "Product"} updated successfully.`, { id: toastId });
         router.push("/dashboard/seller/products");
         router.refresh();
         return;
       }
 
       form.reset();
-      setMessage({ kind: "success", text: `${payload.product?.name || "Your product"} was added and is now available in Explore.` });
+      const successText = `${payload.product?.name || "Your product"} was added and is now available in Explore.`;
+      setMessage({ kind: "success", text: successText });
+      toast.success(successText, { id: toastId });
     } catch (error) {
-      setMessage({ kind: "error", text: error instanceof Error ? error.message : isEditing ? "Product update failed." : "Product submission failed." });
+      const text = error instanceof Error ? error.message : isEditing ? "Product update failed." : "Product submission failed.";
+      setMessage({ kind: "error", text });
+      toast.error(text, { id: toastId });
     } finally {
       setPending(false);
     }

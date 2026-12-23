@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 
 type BuyerProfileFormProps = {
   name: string;
@@ -25,6 +26,7 @@ export function BuyerProfileForm({ name: initialName, email, phone: initialPhone
     event.preventDefault();
     setPending(true);
     setMessage(null);
+    const toastId = toast.loading("Saving profile...");
     try {
       const response = await fetch("/api/profile", {
         method: "PATCH",
@@ -33,10 +35,14 @@ export function BuyerProfileForm({ name: initialName, email, phone: initialPhone
       });
       const payload = (await response.json()) as { message?: string };
       if (!response.ok) throw new Error(payload.message || "Profile update failed.");
-      setMessage({ kind: "success", text: payload.message || "Profile updated successfully." });
+      const msg = payload.message || "Profile updated successfully.";
+      setMessage({ kind: "success", text: msg });
+      toast.success(msg, { id: toastId });
       router.refresh();
     } catch (error) {
-      setMessage({ kind: "error", text: error instanceof Error ? error.message : "Profile update failed." });
+      const msg = error instanceof Error ? error.message : "Profile update failed.";
+      setMessage({ kind: "error", text: msg });
+      toast.error(msg, { id: toastId });
     } finally {
       setPending(false);
     }

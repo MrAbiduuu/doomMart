@@ -4,6 +4,7 @@ import type { FormEvent } from "react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight, CheckCircle2, Clock3, Send, Store, XCircle } from "lucide-react";
+import { toast } from "sonner";
 
 import type { SellerApplication } from "@/lib/seller-applications";
 
@@ -61,6 +62,7 @@ export function SellerApplicationPanel({
     event.preventDefault();
     setBusy(true);
     setError(null);
+    const toastId = toast.loading("Submitting seller application...");
     try {
       const response = await fetch("/api/buyer/seller-application", {
         method: "POST",
@@ -71,14 +73,19 @@ export function SellerApplicationPanel({
         | { message?: string; application?: SellerApplication | null }
         | null;
       if (!response.ok) {
-        setError(payload?.message || "We couldn't send your request. Please try again.");
+        const msg = payload?.message || "We couldn't send your request. Please try again.";
+        setError(msg);
+        toast.error(msg, { id: toastId });
         return;
       }
       setApplication(payload?.application ?? null);
       setStoreName("");
       setStoreDescription("");
+      toast.success("Seller application submitted. An admin will review it.", { id: toastId });
     } catch {
-      setError("We couldn't send your request. Please try again.");
+      const msg = "We couldn't send your request. Please try again.";
+      setError(msg);
+      toast.error(msg, { id: toastId });
     } finally {
       setBusy(false);
     }

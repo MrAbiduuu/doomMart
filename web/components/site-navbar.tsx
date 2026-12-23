@@ -3,8 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { LogOut, Menu, Moon, Search, Sun, X } from "lucide-react";
+import { ChevronDown, LayoutDashboard, LogOut, Menu, Moon, Search, Sun, X } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { Menu as DropdownMenu } from "@base-ui/react/menu";
+import { toast } from "sonner";
 
 import { useTheme } from "@/components/theme-provider";
 
@@ -38,11 +40,15 @@ export function SiteNavbar() {
 
   async function handleSignOut() {
     setSigningOut(true);
+    const toastId = toast.loading("Logging out...");
     try {
       await authClient.signOut();
       setMobileOpen(false);
+      toast.success("Logged out successfully.", { id: toastId });
       router.push("/");
       router.refresh();
+    } catch {
+      toast.error("Couldn't log you out. Please try again.", { id: toastId });
     } finally {
       setSigningOut(false);
     }
@@ -111,12 +117,8 @@ export function SiteNavbar() {
           <CartNavButton className="text-muted-foreground hover:bg-accent hover:text-primary" />
           <div className="mx-1 h-5 w-px bg-primary/20" aria-hidden="true" />
           {user ? (
-            <>
-              <Link
-                href="/dashboard"
-                className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-foreground/90 transition-colors hover:bg-accent/70 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                aria-label="Open dashboard"
-              >
+            <DropdownMenu.Root>
+              <DropdownMenu.Trigger className="inline-flex max-w-56 items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium text-foreground/90 outline-none transition-colors hover:bg-accent/70 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring data-[popup-open]:bg-accent/70 data-[popup-open]:text-primary">
                 {user.image ? (
                   <img
                     src={user.image}
@@ -126,22 +128,36 @@ export function SiteNavbar() {
                     className="size-8 rounded-full border border-primary/30 object-cover"
                   />
                 ) : (
-                  <span className="inline-flex size-8 items-center justify-center rounded-full border border-primary/30 bg-secondary text-xs font-semibold text-primary">
+                  <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-primary/30 bg-secondary text-xs font-semibold text-primary">
                     {(user.name || user.email || "U").slice(0, 1).toUpperCase()}
                   </span>
                 )}
-                <span className="max-w-28 truncate">{user.name || "Account"}</span>
-              </Link>
-              <Button
-                variant="ghost"
-                onClick={handleSignOut}
-                disabled={signingOut || isPending}
-                className="text-foreground/85 hover:bg-accent hover:text-primary"
-              >
-                <LogOut className="size-4" aria-hidden="true" data-icon="inline-start" />
-                {signingOut ? "Signing out..." : "Sign out"}
-              </Button>
-            </>
+                <span className="max-w-28 truncate">{user.name || user.email || "Account"}</span>
+                <ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Portal>
+                <DropdownMenu.Positioner sideOffset={8} align="end" className="z-50 outline-none">
+                  <DropdownMenu.Popup className="min-w-44 origin-[var(--transform-origin)] rounded-lg border border-primary/20 bg-popover p-1 text-popover-foreground shadow-[0_12px_30px_-16px_rgba(0,0,0,0.85)] outline-none transition-[transform,scale,opacity] duration-150 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0">
+                    <DropdownMenu.Item
+                      render={<Link href="/dashboard" />}
+                      className="flex cursor-default select-none items-center gap-2 rounded-md px-3 py-2 text-sm outline-none data-[highlighted]:bg-accent data-[highlighted]:text-primary"
+                    >
+                      <LayoutDashboard className="size-4" aria-hidden="true" />
+                      Dashboard
+                    </DropdownMenu.Item>
+                    <DropdownMenu.Separator className="mx-1 my-1 h-px bg-primary/15" />
+                    <DropdownMenu.Item
+                      onClick={handleSignOut}
+                      disabled={signingOut || isPending}
+                      className="flex cursor-default select-none items-center gap-2 rounded-md px-3 py-2 text-sm outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-accent data-[highlighted]:text-primary"
+                    >
+                      <LogOut className="size-4" aria-hidden="true" />
+                      {signingOut ? "Signing out..." : "Logout"}
+                    </DropdownMenu.Item>
+                  </DropdownMenu.Popup>
+                </DropdownMenu.Positioner>
+              </DropdownMenu.Portal>
+            </DropdownMenu.Root>
           ) : (
             <>
               <Button
@@ -222,12 +238,8 @@ export function SiteNavbar() {
           </div>
           <div className="mt-3 flex flex-col gap-2">
             {user ? (
-              <>
-                <Link
-                  href="/dashboard"
-                  onClick={() => setMobileOpen(false)}
-                  className="flex items-center gap-3 rounded-md border border-primary/20 bg-secondary/30 px-3 py-2 text-sm text-foreground hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
+              <DropdownMenu.Root>
+                <DropdownMenu.Trigger className="flex w-full items-center gap-3 rounded-md border border-primary/20 bg-secondary/30 px-3 py-2 text-sm text-foreground outline-none transition-colors hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring data-[popup-open]:bg-accent/60">
                   {user.image ? (
                     <img
                       src={user.image}
@@ -237,25 +249,39 @@ export function SiteNavbar() {
                       className="size-9 rounded-full border border-primary/30 object-cover"
                     />
                   ) : (
-                    <span className="inline-flex size-9 items-center justify-center rounded-full border border-primary/30 bg-secondary text-xs font-semibold text-primary">
+                    <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-primary/30 bg-secondary text-xs font-semibold text-primary">
                       {(user.name || user.email || "U").slice(0, 1).toUpperCase()}
                     </span>
                   )}
-                  <span className="min-w-0">
-                    <span className="block truncate font-medium">{user.name || "Account"}</span>
-                    <span className="block truncate text-xs text-muted-foreground">Dashboard</span>
+                  <span className="min-w-0 flex-1 text-left">
+                    <span className="block truncate font-medium">{user.name || user.email || "Account"}</span>
+                    <span className="block truncate text-xs text-muted-foreground">Account menu</span>
                   </span>
-                </Link>
-                <Button
-                  variant="outline"
-                  className="w-full justify-center"
-                  onClick={handleSignOut}
-                  disabled={signingOut || isPending}
-                >
-                  <LogOut className="size-4" aria-hidden="true" data-icon="inline-start" />
-                  {signingOut ? "Signing out..." : "Sign out"}
-                </Button>
-              </>
+                  <ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                </DropdownMenu.Trigger>
+                <DropdownMenu.Portal>
+                  <DropdownMenu.Positioner sideOffset={8} align="start" className="z-50 outline-none">
+                    <DropdownMenu.Popup className="min-w-[var(--anchor-width)] origin-[var(--transform-origin)] rounded-lg border border-primary/20 bg-popover p-1 text-popover-foreground shadow-[0_12px_30px_-16px_rgba(0,0,0,0.85)] outline-none transition-[transform,scale,opacity] duration-150 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0">
+                      <DropdownMenu.Item
+                        render={<Link href="/dashboard" onClick={() => setMobileOpen(false)} />}
+                        className="flex cursor-default select-none items-center gap-2 rounded-md px-3 py-2 text-sm outline-none data-[highlighted]:bg-accent data-[highlighted]:text-primary"
+                      >
+                        <LayoutDashboard className="size-4" aria-hidden="true" />
+                        Dashboard
+                      </DropdownMenu.Item>
+                      <DropdownMenu.Separator className="mx-1 my-1 h-px bg-primary/15" />
+                      <DropdownMenu.Item
+                        onClick={handleSignOut}
+                        disabled={signingOut || isPending}
+                        className="flex cursor-default select-none items-center gap-2 rounded-md px-3 py-2 text-sm outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-accent data-[highlighted]:text-primary"
+                      >
+                        <LogOut className="size-4" aria-hidden="true" />
+                        {signingOut ? "Signing out..." : "Logout"}
+                      </DropdownMenu.Item>
+                    </DropdownMenu.Popup>
+                  </DropdownMenu.Positioner>
+                </DropdownMenu.Portal>
+              </DropdownMenu.Root>
             ) : (
               <>
                 <Button

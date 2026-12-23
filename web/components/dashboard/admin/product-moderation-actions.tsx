@@ -3,6 +3,7 @@
 import { Archive, Check, Trash2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 
 type ProductModerationActionsProps = {
   productId: string;
@@ -47,9 +48,12 @@ export function ProductModerationActions({ productId }: ProductModerationActions
 
   async function moderateStatus(status: "approved" | "rejected") {
     if (status === "rejected" && !reason.trim()) {
-      setMessage("A rejection reason is required.");
+      const msg = "A rejection reason is required.";
+      setMessage(msg);
+      toast.warning(msg);
       return;
     }
+    const toastId = toast.loading(status === "approved" ? "Approving product..." : "Rejecting product...");
     const done = await run(`/api/admin/products/${encodeURIComponent(productId)}/status`, "PATCH", {
       status,
       ...(status === "rejected" ? { reason: reason.trim() } : {}),
@@ -57,6 +61,9 @@ export function ProductModerationActions({ productId }: ProductModerationActions
     if (done) {
       setMode(null);
       setReason("");
+      toast.success(status === "approved" ? "Product approved." : "Product rejected.", { id: toastId });
+    } else {
+      toast.error(status === "approved" ? "Could not approve the product." : "Could not reject the product.", { id: toastId });
     }
   }
 
@@ -90,9 +97,15 @@ export function ProductModerationActions({ productId }: ProductModerationActions
           onClick={() => {
             if (confirming !== "archive") {
               setConfirming("archive");
+              toast.info("Click again to confirm archiving this product.");
               return;
             }
-            void run(`/api/admin/products/${encodeURIComponent(productId)}`, "PATCH").then(() => setConfirming(null));
+            const toastId = toast.loading("Archiving product...");
+            void run(`/api/admin/products/${encodeURIComponent(productId)}`, "PATCH").then((ok) => {
+              setConfirming(null);
+              if (ok) toast.success("Product archived.", { id: toastId });
+              else toast.error("Could not archive the product.", { id: toastId });
+            });
           }}
           aria-label={confirming === "archive" ? "Confirm archive" : "Archive product"}
           title={confirming === "archive" ? "Confirm archive" : "Archive"}
@@ -110,9 +123,15 @@ export function ProductModerationActions({ productId }: ProductModerationActions
           onClick={() => {
             if (confirming !== "delete") {
               setConfirming("delete");
+              toast.info("Click again to confirm deleting this product.");
               return;
             }
-            void run(`/api/admin/products/${encodeURIComponent(productId)}`, "DELETE").then(() => setConfirming(null));
+            const toastId = toast.loading("Deleting product...");
+            void run(`/api/admin/products/${encodeURIComponent(productId)}`, "DELETE").then((ok) => {
+              setConfirming(null);
+              if (ok) toast.success("Product deleted.", { id: toastId });
+              else toast.error("Could not delete the product.", { id: toastId });
+            });
           }}
           aria-label={confirming === "delete" ? "Confirm delete" : "Delete product"}
           title={confirming === "delete" ? "Confirm delete" : "Delete"}

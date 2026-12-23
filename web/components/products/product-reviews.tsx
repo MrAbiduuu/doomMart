@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Star } from "lucide-react";
+import { toast } from "sonner";
 
 import type { ProductRatingBucket, ProductReviewItem } from "@/lib/products/reviews-types";
 
@@ -74,12 +75,15 @@ export function ProductReviews({
   async function submit() {
     if (rating < 1) {
       setFailed(true);
-      setMessage("Pick a star rating first.");
+      const msg = "Pick a star rating first.";
+      setMessage(msg);
+      toast.warning(msg);
       return;
     }
     setBusy(true);
     setMessage(null);
     setFailed(false);
+    const toastId = toast.loading("Saving your review...");
     try {
       const response = await fetch(`/api/products/${encodeURIComponent(productId)}/reviews`, {
         method: "POST",
@@ -88,16 +92,22 @@ export function ProductReviews({
       });
       const payload = (await response.json().catch(() => null)) as { message?: string } | null;
       if (!response.ok) {
+        const msg = payload?.message || "Couldn't save your rating. Please try again.";
         setFailed(true);
-        setMessage(payload?.message || "Couldn't save your rating. Please try again.");
+        setMessage(msg);
+        toast.error(msg, { id: toastId });
         return;
       }
-      setMessage(payload?.message || "Thanks! Your rating has been saved.");
+      const msg = payload?.message || "Thanks! Your rating has been saved.";
+      setMessage(msg);
+      toast.success(msg, { id: toastId });
       setComment("");
       router.refresh();
     } catch {
+      const msg = "Couldn't save your rating. Please try again.";
       setFailed(true);
-      setMessage("Couldn't save your rating. Please try again.");
+      setMessage(msg);
+      toast.error(msg, { id: toastId });
     } finally {
       setBusy(false);
     }

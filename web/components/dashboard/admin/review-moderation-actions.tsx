@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 
 const buttonBase = "rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors disabled:cursor-wait disabled:opacity-50";
 
@@ -14,11 +15,14 @@ export function ReviewModerationActions({ reviewId }: { reviewId: string }) {
 
   async function remove() {
     if (!reason.trim()) {
-      setMessage("A moderation reason is required.");
+      const msg = "A moderation reason is required.";
+      setMessage(msg);
+      toast.warning(msg);
       return;
     }
     setBusy(true);
     setMessage(null);
+    const toastId = toast.loading("Removing review...");
     try {
       const response = await fetch(`/api/admin/reviews/${encodeURIComponent(reviewId)}`, {
         method: "DELETE",
@@ -27,14 +31,19 @@ export function ReviewModerationActions({ reviewId }: { reviewId: string }) {
       });
       if (!response.ok) {
         const payload = (await response.json().catch(() => null)) as { message?: string } | null;
-        setMessage(payload?.message || "Could not remove this review.");
+        const msg = payload?.message || "Could not remove this review.";
+        setMessage(msg);
+        toast.error(msg, { id: toastId });
         return;
       }
       setRemoving(false);
       setReason("");
+      toast.success("Review removed.", { id: toastId });
       router.refresh();
     } catch {
-      setMessage("Could not remove this review.");
+      const msg = "Could not remove this review.";
+      setMessage(msg);
+      toast.error(msg, { id: toastId });
     } finally {
       setBusy(false);
     }
