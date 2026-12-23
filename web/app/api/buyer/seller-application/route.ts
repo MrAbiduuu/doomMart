@@ -26,6 +26,9 @@ export async function POST(request: Request) {
   if (!session?.user) {
     return NextResponse.json({ message: "Sign in required." }, { status: 401 });
   }
+  if (getUserRole(session.user) !== "buyer") {
+    return NextResponse.json({ message: "Only buyer accounts can apply to become a seller." }, { status: 403 });
+  }
 
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   const result = await submitSellerApplication({
