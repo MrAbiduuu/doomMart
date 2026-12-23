@@ -19,6 +19,11 @@ export interface AdminCategoryPoint {
   count: number;
 }
 
+export interface AdminRolePoint {
+  role: string;
+  count: number;
+}
+
 export interface AdminOverviewData {
   totalUsers: number | null;
   totalSellers: number | null;
@@ -30,6 +35,7 @@ export interface AdminOverviewData {
   monthly: AdminMonthlyPoint[];
   registrations: AdminCountPoint[];
   categories: AdminCategoryPoint[];
+  roleBreakdown: AdminRolePoint[];
   error: string | null;
 }
 
@@ -58,6 +64,30 @@ function extractList(payload: unknown, keys: string[]): unknown[] {
     }
   }
   return [];
+}
+
+/** Staff roles are managed separately and are not part of the marketplace user breakdown. */
+const STAFF_ROLES = new Set(["admin"]);
+
+function normalizeRoleKey(value: string): string {
+  const key = value.trim().toLowerCase().replace(/[\s_-]+/g, "");
+  return key.endsWith("s") ? key.slice(0, -1) : key;
+}
+
+/** Merges raw role/count rows into a normalized, staff-free breakdown. */
+function toRolePoints(rows: Array<{ role: string; count: number | null }>): AdminRolePoint[] {
+  const merged = new Map<string, number>();
+  for (const row of rows) {
+    const role = normalizeRoleKey(row.role);
+    if (!role || row.count === null || !Number.isFinite(row.count)) {
+      continue;
+    }
+    merged.set(role, (merged.get(role) ?? 0) + row.count);
+  }
+  return [...merged.entries()]
+    .filter(([role]) => !STAFF_ROLES.has(role))
+    .map(([role, count]) => ({ role, count }))
+    .sort((a, b) => b.count - a.count);
 }
 
 async function aggregateSafe<T>(
@@ -101,7 +131,7 @@ async function readOverviewFromDatabase(): Promise<Omit<AdminOverviewData, "erro
   ]);
   const verifiedRevenue = revenueResult[0]?.total ?? 0;
 
-  const [orderMonths, paymentMonths, registrationMonths, categoryRows] = await Promise.all([
+  const [orderMonths, paymentMonths, registrationMonths, categoryRows, roleRows] = await Promise.all([
     aggregateSafe<{ _id: string; count: number }>(db, "orders", [
       { $match: { createdAt: { $type: "date" } } },
       { $group: { _id: MONTH_FORMAT, count: { $sum: 1 } } },
@@ -119,6 +149,10 @@ async function readOverviewFromDatabase(): Promise<Omit<AdminOverviewData, "erro
       { $group: { _id: { $ifNull: ["$category", "Uncategorized"] }, count: { $sum: 1 } } },
       { $sort: { count: -1 } },
       { $limit: 8 },
+    ]),
+    aggregateSafe<{ _id: string; count: number }>(db, "users", [
+      { $group: { _id: { $ifNull: ["$role", "buyer"] }, count: { $sum: 1 } } },
+      { $sort: { count: -1 } },
     ]),
   ]);
 
@@ -141,6 +175,7 @@ async function readOverviewFromDatabase(): Promise<Omit<AdminOverviewData, "erro
     })),
     registrations: registrationMonths.map((row) => ({ month: row._id, count: row.count })),
     categories: categoryRows.map((row) => ({ category: row._id || "Uncategorized", count: row.count })),
+    roleBreakdown: toRolePoints(roleRows.map((row) => ({ role: String(row._id ?? "buyer"), count: row.count }))),
   };
 }
 
@@ -209,6 +244,38 @@ function parseCategories(payload: Record<string, unknown>): AdminCategoryPoint[]
     .filter((row): row is AdminCategoryPoint => row !== null);
 }
 
+function parseRoleBreakdown(payload: Record<string, unknown>): AdminRolePoint[] {
+  const rows: Array<{ role: string; count: number | null }> = [];
+  for (const key of ["roleBreakdown", "userRoles", "usersByRole", "roleCounts", "roles"]) {
+    const value = payload[key];
+    if (Array.isArray(value)) {
+      for (const row of value) {
+        if (!isRecord(row)) {
+          continue;
+        }
+        const role =
+          typeof row.role === "string"
+            ? row.role
+            : typeof row._id === "string"
+              ? row._id
+              : typeof row.label === "string"
+                ? row.label
+                : typeof row.name === "string"
+                  ? row.name
+                  : null;
+        if (role) {
+          rows.push({ role, count: numberFrom(row, ["count", "total", "value", "users"]) });
+        }
+      }
+    } else if (isRecord(value)) {
+      for (const [role, raw] of Object.entries(value)) {
+        rows.push({ role, count: toNumberValue(raw) });
+      }
+    }
+  }
+  return toRolePoints(rows);
+}
+
 export async function getAdminOverview(): Promise<AdminOverviewData> {
   let summary: Record<string, unknown> | null = null;
   try {
@@ -234,6 +301,9 @@ export async function getAdminOverview(): Promise<AdminOverviewData> {
 
   const database = await readOverviewFromDatabase();
 
+  const apiRoles = summary ? parseRoleBreakdown(summary) : [];
+  const chartRoles = charts ? parseRoleBreakdown(charts) : [];
+
   const merged = {
     totalUsers: numberFrom(summary, ["totalUsers", "users"]) ?? database?.totalUsers ?? null,
     totalSellers: numberFrom(summary, ["totalSellers", "sellers"]) ?? database?.totalSellers ?? null,
@@ -249,6 +319,7 @@ export async function getAdminOverview(): Promise<AdminOverviewData> {
     monthly: charts ? parseMonthly(charts) : [],
     registrations: charts ? parseCounts(charts, ["registrations", "userRegistrations", "registrationStats"]) : [],
     categories: charts ? parseCategories(charts) : [],
+    roleBreakdown: apiRoles.length > 0 ? apiRoles : chartRoles.length > 0 ? chartRoles : database?.roleBreakdown ?? [],
   };
 
   if (merged.monthly.length === 0 && database) {

@@ -14,8 +14,14 @@ function formatMoney(value: number | null): string {
   return value === null ? "—" : money.format(value);
 }
 
+function formatRole(role: string): string {
+  const text = role.replace(/[_-]+/g, " ");
+  return `${text.charAt(0).toUpperCase()}${text.slice(1)}s`;
+}
+
 export default async function AdminOverviewPage() {
   const overview = await getAdminOverview();
+  const roleTotal = overview.roleBreakdown.reduce((sum, entry) => sum + entry.count, 0);
 
   return (
     <div className="space-y-6">
@@ -40,8 +46,6 @@ export default async function AdminOverviewPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Total Users" value={formatCount(overview.totalUsers)} hint="All registered accounts" />
-        <StatCard label="Total Sellers" value={formatCount(overview.totalSellers)} hint="Seller role" />
-        <StatCard label="Total Buyers" value={formatCount(overview.totalBuyers)} hint="Buyer role" />
         <StatCard label="Total Products" value={formatCount(overview.totalProducts)} hint="All listings" />
         <StatCard label="Pending Approvals" value={formatCount(overview.pendingProducts)} hint="Products awaiting review" />
         <StatCard label="Total Orders" value={formatCount(overview.totalOrders)} hint="All orders" />
@@ -62,6 +66,33 @@ export default async function AdminOverviewPage() {
       </div>
 
       <div className="grid gap-6 xl:grid-cols-2">
+        <section className="rounded-2xl border border-border bg-card p-6">
+          <h3 className="text-lg font-semibold text-foreground">User Role Breakdown</h3>
+          <p className="mt-0.5 text-xs text-muted-foreground">Registered accounts by role</p>
+          {overview.roleBreakdown.length === 0 ? (
+            <p className="mt-4 text-sm text-muted-foreground">No user role data yet.</p>
+          ) : (
+            <ul className="mt-4 space-y-4">
+              {overview.roleBreakdown.map((entry) => {
+                const share = roleTotal > 0 ? Math.round((entry.count / roleTotal) * 100) : 0;
+                return (
+                  <li key={entry.role}>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="text-sm font-medium text-foreground">{formatRole(entry.role)}</span>
+                      <span className="text-xs text-muted-foreground">
+                        {entry.count} {entry.count === 1 ? "account" : "accounts"} · {share}%
+                      </span>
+                    </div>
+                    <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-secondary">
+                      <div className="h-full rounded-full bg-primary" style={{ width: `${share}%` }} />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+
         <section className="rounded-2xl border border-border bg-card p-6">
           <h3 className="text-lg font-semibold text-foreground">Monthly Sales</h3>
           <p className="mt-0.5 text-xs text-muted-foreground">Orders per month</p>

@@ -221,6 +221,28 @@
     animation: doom-fade-rise 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* 404 page ambience */
+@keyframes doom-spin {
+    to { transform: rotate(360deg); }
+}
+@keyframes doom-breathe {
+    0%, 100% { opacity: 0.5; transform: scale(1); }
+    50% { opacity: 0.9; transform: scale(1.06); }
+}
+
+.dm-spin-slow {
+    animation: doom-spin 48s linear infinite;
+}
+.dm-spin-reverse {
+    animation: doom-spin 32s linear infinite reverse;
+}
+.dm-orbit {
+    animation: doom-spin 18s linear infinite;
+}
+.dm-breathe {
+    animation: doom-breathe 7s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .snow-particle {
         animation: none !important;
@@ -234,7 +256,11 @@
     }
     .dm-float,
     .dm-float-slow,
-    .dm-fade-rise {
+    .dm-fade-rise,
+    .dm-spin-slow,
+    .dm-spin-reverse,
+    .dm-orbit,
+    .dm-breathe {
         animation: none !important;
     }
 }
