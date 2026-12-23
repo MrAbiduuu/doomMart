@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "@/lib/auth-session";
 import { addToCart, clearCart, getCart } from "@/lib/cart";
 import { getUserRole } from "@/lib/rbac";
+import { cartAddSchema } from "@/lib/validation";
 
 export const runtime = "nodejs";
 
@@ -35,12 +36,12 @@ export async function POST(request: Request) {
     return auth.response;
   }
 
-  const body = (await request.json().catch(() => null)) as { productId?: unknown } | null;
-  if (!body || typeof body.productId !== "string" || !body.productId.trim()) {
+  const parsed = cartAddSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) {
     return NextResponse.json({ message: "A product is required." }, { status: 400 });
   }
 
-  const result = await addToCart(auth.user.id, body.productId);
+  const result = await addToCart(auth.user.id, parsed.data.productId);
   return NextResponse.json({ message: result.message, cart: result.cart }, { status: result.status });
 }
 

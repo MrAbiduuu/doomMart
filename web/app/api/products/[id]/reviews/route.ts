@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { getServerSession } from "@/lib/auth-session";
 import { deleteProductReview, submitProductReview } from "@/lib/products/reviews";
+import { reviewSubmissionSchema } from "@/lib/validation";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -13,10 +14,10 @@ export async function POST(request: Request, context: RouteContext) {
   }
 
   const { id } = await context.params;
-  const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
-  const rawRating = body?.rating;
-  const rating = typeof rawRating === "number" ? rawRating : Number(rawRating);
-  const comment = typeof body?.comment === "string" ? body.comment : "";
+  const parsed = reviewSubmissionSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json({ message: "Choose a rating from 1 to 5 stars." }, { status: 400 });
+  }
 
   const result = await submitProductReview({
     productId: id,
@@ -24,8 +25,8 @@ export async function POST(request: Request, context: RouteContext) {
     userName: user.name || user.email || "DoomMart buyer",
     userEmail: user.email,
     userImage: user.image ?? null,
-    rating,
-    comment,
+    rating: parsed.data.rating,
+    comment: parsed.data.comment,
   });
 
   if (!result.ok) {

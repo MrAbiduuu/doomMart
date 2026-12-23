@@ -5,6 +5,7 @@ import type Stripe from "stripe";
 
 import { removePurchasedFromCart } from "@/lib/cart";
 import { getDb } from "@/lib/db/mongodb";
+import { orderDocumentSchema, paymentDocumentSchema } from "@/lib/validation";
 
 export interface RecordedPayment {
   sessionId: string;
@@ -163,6 +164,10 @@ export async function recordStripePayment(session: Stripe.Checkout.Session): Pro
     }
   }
 
+  if (!paymentDocumentSchema.safeParse(document).success) {
+    return null;
+  }
+
   try {
     const db = await getDb();
     const payments = db.collection("payments");
@@ -204,28 +209,28 @@ export async function recordStripePayment(session: Stripe.Checkout.Session): Pro
     const orderItems = Array.isArray(saved?.items)
       ? saved.items
       : [{ productId, productName, amountCents }];
-    await db.collection("orders").updateOne(
-      { stripeSessionId: session.id },
-      {
-        $set: {
-          orderId,
-          buyerId,
-          buyerEmail,
-          customerEmail: buyerEmail,
-          items: orderItems,
-          total: amountCents / 100,
-          amountCents,
-          currency,
-          paymentStatus: "paid",
-          orderStatus: "paid",
-          status: "paid",
-          transactionId,
-          updatedAt: now,
-        },
-        $setOnInsert: { _id: orderId, createdAt: now },
-      },
-      { upsert: true }
-    );
+    const orderFields = {
+      orderId,
+      buyerId,
+      buyerEmail,
+      customerEmail: buyerEmail,
+      items: orderItems,
+      total: amountCents / 100,
+      amountCents,
+      currency,
+      paymentStatus: "paid",
+      orderStatus: "paid",
+      status: "paid",
+      transactionId,
+      updatedAt: now,
+    };
+    if (orderDocumentSchema.safeParse(orderFields).success) {
+      await db.collection("orders").updateOne(
+        { stripeSessionId: session.id },
+        { $set: orderFields, $setOnInsert: { _id: orderId, createdAt: now } },
+        { upsert: true }
+      );
+    }
   } catch {
     return null;
   }

@@ -4,6 +4,8 @@ This checklist tracks the DoomMart requirements that must be preserved during fu
 
 > **Rule:** Do not invent missing assignment requirements. If a requirement is unclear, mark it as needing verification and document the assumption where implementation occurs.
 
+> **Current implementation snapshot (verify before claiming a checkbox):** Marketplace, auth/RBAC, seller applications, cart/Stripe checkout with webhook verification, orders, private downloads, all three dashboards, reviews, admin moderation/audit, server-side search/pagination, indexes and the data-model documentation are implemented and verified. Still open: the Express API modules for most domains, AI product recommendations, Zod/React Hook Form coverage, automated tests, deployment configuration, and the S3-compatible storage option (downloads currently use private GridFS in MongoDB).
+
 ## How to Use This Checklist
 
 - Mark items as `[x]` only when implemented and verified.

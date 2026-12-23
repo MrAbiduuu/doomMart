@@ -6,6 +6,7 @@ import { getProductById } from "@/lib/home/products";
 import { recordPendingCheckout } from "@/lib/payments";
 import { getUserRole } from "@/lib/rbac";
 import { stripe } from "@/lib/stripe";
+import { checkoutRequestSchema } from "@/lib/validation";
 
 export const runtime = "nodejs";
 
@@ -44,8 +45,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: "Buyer sign-in is required." }, { status: 401 });
   }
 
-  const body = (await request.json().catch(() => null)) as { productId?: unknown; fromCart?: unknown } | null;
-  const fromCart = body?.fromCart === true;
+  const parsed = checkoutRequestSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) {
+    return invalidItem("A product is required for checkout.", 400);
+  }
+  const fromCart = "fromCart" in parsed.data;
 
   const items: CheckoutItem[] = [];
 
@@ -74,10 +78,7 @@ export async function POST(request: Request) {
       return invalidItem("Your cart has no available products to check out.", 409);
     }
   } else {
-    if (!body || typeof body.productId !== "string" || !body.productId.trim()) {
-      return invalidItem("A product is required for checkout.", 400);
-    }
-    const productId = body.productId.trim();
+    const productId = "productId" in parsed.data ? parsed.data.productId : "";
 
     const { product } = await getProductById(productId);
     if (!product) {

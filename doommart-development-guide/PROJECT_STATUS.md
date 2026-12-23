@@ -15,116 +15,80 @@ This file tracks implementation progress across the 12 DoomMart development stag
 
 | Stage | Name | Status | Completion Date | Implementation Summary | Tests Performed | Outstanding Issues |
 |------:|------|--------|-----------------|------------------------|-----------------|--------------------|
-| 01 | Project Foundation and Repository Setup | Not Started | - | - | - | - |
-| 02 | Design System and Global UI | Not Started | - | - | - | - |
-| 03 | Database Design and Backend Architecture | Not Started | - | - | - | - |
-| 04 | Better Auth, Sessions and RBAC | Not Started | - | - | - | - |
-| 05 | Public Marketplace and Homepage | Not Started | - | - | - | - |
-| 06 | Seller Applications and Product Management | Not Started | - | - | - | - |
-| 07 | Shopping Cart, Checkout and Stripe Payments | Not Started | - | - | - | - |
-| 08 | Buyer Dashboard | Not Started | - | - | - | - |
-| 09 | Seller Dashboard and Financial Analytics | Not Started | - | - | - | - |
-| 10 | Admin Dashboard and Platform Management | Not Started | - | - | - | - |
-| 11 | Gemini AI Recommendations and Advanced Technical Challenges | Not Started | - | - | - | - |
-| 12 | Testing, Security Audit and Production Deployment | Not Started | - | - | - | - |
+| 01 | Project Foundation and Repository Setup | Completed | 2026-12 | Next.js web app + Express API monorepo, docs and agent instructions | `tsc`, ESLint, dev servers | - |
+| 02 | Design System and Global UI | Completed | 2026-12 | Theme tokens, dark/light provider, shadcn/base-ui components, homepage sections | Rendered pages in dev | - |
+| 03 | Database Design and Backend Architecture | In Progress | - | MongoDB Atlas, six business collections documented, indexes, web data layer | Indexes verified; webhook/order E2E | Express modules for auth/cart/orders/payments/downloads/reviews/users are still empty |
+| 04 | Better Auth, Sessions and RBAC | Completed | 2026-12 | Better Auth + Mongo adapter, role guards for buyer/seller/admin, blocked-account checks | Sign-in/role redirects checked | API-side verify helpers minimal |
+| 05 | Public Marketplace and Homepage | Completed | 2026-12 | Homepage, explore with Mongo search/filter/sort/pagination, product pages, reviews, creator pages, about/contact/privacy/terms | Page renders; page 1 vs 2 pagination | Legacy `/marketplace` redirects to `/explore` |
+| 06 | Seller Applications and Product Management | Completed | 2026-12 | `/become-seller`, status page, buyer application panel, admin approve/reject with role change, seller product CRUD | Role-change path verified | - |
+| 07 | Shopping Cart, Checkout and Stripe Payments | Completed | 2026-12 | Cart (add/remove/clear, duplicates blocked), Stripe Checkout from server, webhook with signature + amount verification, orders from verified payments | Signed webhook E2E; amount-mismatch rejection | `STRIPE_WEBHOOK_SECRET` must be configured per environment |
+| 08 | Buyer Dashboard | Completed | 2026-12 | Overview stats + chart, purchases list/detail, private downloads, reviews with delete/filter, profile | Pages render; download ownership returns 401 unauthenticated | - |
+| 09 | Seller Dashboard and Financial Analytics | Completed | 2026-12 | Overview, products, sales, earnings, orders, analytics, read-only reviews, profile | Pages render | - |
+| 10 | Admin Dashboard and Platform Management | Completed | 2026-12 | Overview, users (role/block), sellers, applications, products, orders, payments, reviews, profile, audit log | Pages render; block/role flows typechecked | - |
+| 11 | Gemini AI Recommendations and Advanced Technical Challenges | In Progress | - | DoomBot AI assistant implemented in the Express API with shared Gemini config | API typecheck | Product-recommendation UI and remaining advanced challenges |
+| 12 | Testing, Security Audit and Production Deployment | Not Started | - | - | - | Automated test suite, deployment configs, and production audit |
 
 ## Detailed Stage Notes
 
 ### Stage 01 — Project Foundation and Repository Setup
-- **Status:** Not Started
-- **Dependencies:** None
-- **Completion Date:** -
-- **Implementation Summary:** -
-- **Tests Performed:** -
-- **Outstanding Issues / Risks:** -
+- **Status:** Completed
+- **Implementation Summary:** Monorepo with `web` (Next.js 16), `api` (Express 5), and `doommart-development-guide`.
+- **Tests Performed:** Type checks and dev servers run locally.
 
 ### Stage 02 — Design System and Global UI
-- **Status:** Not Started
-- **Dependencies:** Stage 01
-- **Completion Date:** -
-- **Implementation Summary:** -
-- **Tests Performed:** -
-- **Outstanding Issues / Risks:** -
+- **Status:** Completed
+- **Implementation Summary:** Theme tokens, light/dark theme provider, shared UI components, responsive homepage.
+- **Tests Performed:** Visual render checks in the dev server.
 
 ### Stage 03 — Database Design and Backend Architecture
-- **Status:** Not Started
-- **Dependencies:** Stage 01 (and Stage 02 only for shared conventions if needed)
-- **Completion Date:** -
-- **Implementation Summary:** -
-- **Tests Performed:** -
-- **Outstanding Issues / Risks:** -
+- **Status:** In Progress
+- **Implementation Summary:** MongoDB Atlas; business collections `users`, `products`, `reviews`, `payments`, `orders`, `sellerapplications` (documented in `web/README.md`); supporting auth, GridFS and audit collections; shared indexes.
+- **Tests Performed:** Index creation verified; order creation and payment recording verified end-to-end.
+- **Outstanding Issues / Risks:** Many Express API modules are still empty files.
 
 ### Stage 04 — Better Auth, Sessions and RBAC
-- **Status:** Not Started
-- **Dependencies:** Stages 01, 03
-- **Completion Date:** -
-- **Implementation Summary:** -
-- **Tests Performed:** -
-- **Outstanding Issues / Risks:** -
+- **Status:** Completed
+- **Implementation Summary:** Better Auth with the MongoDB adapter; buyer/seller/admin route guards; blocked-account enforcement.
+- **Tests Performed:** Role redirects checked through the dev server.
 
 ### Stage 05 — Public Marketplace and Homepage
-- **Status:** Not Started
-- **Dependencies:** Stages 01, 02, 03
-- **Completion Date:** -
-- **Implementation Summary:** -
-- **Tests Performed:** -
-- **Outstanding Issues / Risks:** -
+- **Status:** Completed
+- **Implementation Summary:** Homepage, `/explore` (server-side search, filters, whitelisted sorts, pagination), product details with reviews, `/creators/[id]`, `/about`, `/contact`, `/privacy`, `/terms`, `/marketplace` redirect.
+- **Tests Performed:** Explore page 1 and 2 return different results; filters and sort parameters render.
 
 ### Stage 06 — Seller Applications and Product Management
-- **Status:** Not Started
-- **Dependencies:** Stages 01-05 (especially 03, 04)
-- **Completion Date:** -
-- **Implementation Summary:** -
-- **Tests Performed:** -
-- **Outstanding Issues / Risks:** -
+- **Status:** Completed
+- **Implementation Summary:** Application flow from the buyer dashboard, `/become-seller/status`, admin approval/rejection with required reason, seller role upgrade, seller product create/edit/archive.
+- **Tests Performed:** Approval role-change path typechecked and reviewed.
 
 ### Stage 07 — Shopping Cart, Checkout and Stripe Payments
-- **Status:** Not Started
-- **Dependencies:** Stages 01-06 (especially 03, 04, 05, 06)
-- **Completion Date:** -
-- **Implementation Summary:** -
-- **Tests Performed:** -
-- **Outstanding Issues / Risks:** -
+- **Status:** Completed
+- **Implementation Summary:** Cart stored on the user document with API routes; Stripe Checkout created server-side with server-side prices; webhook with raw-body signature verification, amount/currency verification and idempotent upserts; orders created only from verified payments; success/failure/cancelled pages.
+- **Tests Performed:** Signed webhook E2E (payment paid, order created, cart cleared); tampered amount rejected; Stripe session creation against the test key.
 
 ### Stage 08 — Buyer Dashboard
-- **Status:** Not Started
-- **Dependencies:** Stages 01-07 (especially 04, 07)
-- **Completion Date:** -
-- **Implementation Summary:** -
-- **Tests Performed:** -
-- **Outstanding Issues / Risks:** -
+- **Status:** Completed
+- **Implementation Summary:** Overview (purchases, spent, assets, reviews, monthly chart), purchases list and detail, downloads via private GridFS with ownership checks, review management, profile editing.
+- **Tests Performed:** Pages render; download route rejects unauthenticated requests.
 
 ### Stage 09 — Seller Dashboard and Financial Analytics
-- **Status:** Not Started
-- **Dependencies:** Stages 01-07 (especially 04, 06, 07)
-- **Completion Date:** -
-- **Implementation Summary:** -
-- **Tests Performed:** -
-- **Outstanding Issues / Risks:** -
+- **Status:** Completed
+- **Implementation Summary:** Overview, products, sales, earnings, orders, analytics, reviews, profile.
+- **Tests Performed:** Pages render through the dev server.
 
 ### Stage 10 — Admin Dashboard and Platform Management
-- **Status:** Not Started
-- **Dependencies:** Stages 01-07 (especially 04, 06)
-- **Completion Date:** -
-- **Implementation Summary:** -
-- **Tests Performed:** -
-- **Outstanding Issues / Risks:** -
+- **Status:** Completed
+- **Implementation Summary:** Overview, users (role changes, block/unblock), seller applications, sellers, products, orders, payments, reviews, profile, audit log.
+- **Tests Performed:** Pages render; role/block routes typechecked.
 
 ### Stage 11 — Gemini AI Recommendations and Advanced Technical Challenges
-- **Status:** Not Started
-- **Dependencies:** Stages 01-10 (feature-specific dependencies apply)
-- **Completion Date:** -
-- **Implementation Summary:** -
-- **Tests Performed:** -
-- **Outstanding Issues / Risks:** -
+- **Status:** In Progress
+- **Implementation Summary:** DoomBot AI assistant in the Express API using `@google/genai` with a server-side key.
+- **Outstanding Issues / Risks:** Product-recommendation endpoint/UI and remaining advanced challenges.
 
 ### Stage 12 — Testing, Security Audit and Production Deployment
 - **Status:** Not Started
-- **Dependencies:** Stages 01-11
-- **Completion Date:** -
-- **Implementation Summary:** -
-- **Tests Performed:** -
-- **Outstanding Issues / Risks:** -
+- **Outstanding Issues / Risks:** Automated tests, deployment configuration, production env documentation and smoke tests.
 
 ## Update Instructions (For Future Implementers)
 
