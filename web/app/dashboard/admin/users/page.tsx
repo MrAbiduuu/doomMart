@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { UserRoleActions } from "@/components/dashboard/admin/user-role-actions";
 import { StatCard } from "@/components/dashboard/seller/stat-card";
 import { getAdminUsers, type AdminUser } from "@/lib/admin/users";
 
@@ -96,6 +97,9 @@ function UserRow({ user }: { user: AdminUser }) {
         <StatusBadge status={user.status} />
       </td>
       <td className="px-4 py-3 text-muted-foreground">{formatDate(user.createdAt)}</td>
+      <td className="px-4 py-3">
+        <UserRoleActions userId={user.id} role={user.role} />
+      </td>
     </tr>
   );
 }
@@ -219,6 +223,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: A
                   <th className="px-4 py-3 font-medium">Role</th>
                   <th className="px-4 py-3 font-medium">Account Status</th>
                   <th className="px-4 py-3 font-medium">Registration Date</th>
+                  <th className="px-4 py-3 font-medium">Change Role</th>
                 </tr>
               </thead>
               <tbody>

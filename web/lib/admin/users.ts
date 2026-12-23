@@ -1,5 +1,7 @@
 import "server-only";
 
+import { ObjectId } from "mongodb";
+
 import { getDb } from "@/lib/db/mongodb";
 import { fetchAdminApi } from "./api";
 
@@ -68,12 +70,26 @@ function toStatus(value: Record<string, unknown>): AdminUserStatus {
   return "active";
 }
 
+function toIdString(value: unknown): string | null {
+  if (typeof value === "string" && value.trim()) {
+    return value;
+  }
+  if (typeof value === "number") {
+    return String(value);
+  }
+  // MongoDB returns ObjectId instances; String() yields the hex id.
+  if (value && typeof value === "object") {
+    const text = String(value);
+    return text && text !== "[object Object]" ? text : null;
+  }
+  return null;
+}
+
 function normalizeUser(value: unknown): AdminUser | null {
   if (!isRecord(value)) {
     return null;
   }
-  const id =
-    typeof value._id === "string" ? value._id : typeof value.id === "string" ? value.id : null;
+  const id = toIdString(value._id) ?? toIdString(value.id);
   if (!id) {
     return null;
   }
@@ -236,4 +252,57 @@ export async function getAdminUsers(options: AdminUsersQuery = {}): Promise<Admi
   }
 
   return getUsersFromDatabase(options);
+}
+
+export interface UpdateAdminUserRoleResult {
+  ok: boolean;
+  status: number;
+  message: string;
+  role?: AdminUserRole;
+}
+
+export async function updateAdminUserRole(
+  id: string,
+  role: AdminUserRole
+): Promise<UpdateAdminUserRoleResult> {
+  if (!/^[a-f\d]{24}$/i.test(id)) {
+    return { ok: false, status: 400, message: "Invalid user id." };
+  }
+
+  try {
+    const db = await getDb();
+    const users = db.collection("users");
+    const _id = new ObjectId(id);
+
+    const target = await users.findOne({ _id }, { projection: { role: 1 } });
+    if (!target) {
+      return { ok: false, status: 404, message: "User not found." };
+    }
+
+    const currentRole = toRole(target.role);
+    if (currentRole === role) {
+      return { ok: true, status: 200, message: "Role is already set.", role };
+    }
+
+    if (currentRole === "admin" && role !== "admin") {
+      const admins = await users.countDocuments({ role: "admin" });
+      if (admins <= 1) {
+        return {
+          ok: false,
+          status: 409,
+          message: "At least one admin account must remain.",
+        };
+      }
+    }
+
+    await users.updateOne({ _id }, { $set: { role, updatedAt: new Date() } });
+
+    return { ok: true, status: 200, message: `Role changed to ${role}.`, role };
+  } catch {
+    return {
+      ok: false,
+      status: 500,
+      message: "Unable to update the user role. Check the database connection.",
+    };
+  }
 }
