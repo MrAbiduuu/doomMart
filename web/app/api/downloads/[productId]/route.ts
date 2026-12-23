@@ -34,9 +34,11 @@ export async function GET(_request: Request, { params }: { params: Promise<{ pro
     }
 
     const stream = bucket.openDownloadStream(target.fileId);
+    const rawContentType = (file as unknown as { contentType?: unknown }).contentType;
+    const contentType = typeof rawContentType === "string" ? rawContentType : "application/octet-stream";
     return new Response(Readable.toWeb(stream) as unknown as ReadableStream, {
       headers: {
-        "content-type": file.contentType || "application/octet-stream",
+        "content-type": contentType,
         "content-disposition": `attachment; filename="${headerFileName(target.fileName)}"`,
         "content-length": String(file.length),
         "cache-control": "private, no-store",

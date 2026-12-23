@@ -1,5 +1,7 @@
 import { MongoClient } from "mongodb";
 
+import { ensureIndexes } from "./indexes";
+
 const uri = process.env.MONGODB_URI;
 if (!uri) {
   throw new Error("MONGODB_URI is not set");
@@ -20,8 +22,15 @@ export function getMongoClient() {
   return clientPromise;
 }
 
+let indexPromise: Promise<void> | null = null;
+
 export async function getDb() {
   const connectedClient = await getMongoClient();
   const dbName = process.env.MONGODB_DB_NAME;
-  return dbName ? connectedClient.db(dbName) : connectedClient.db();
+  const db = dbName ? connectedClient.db(dbName) : connectedClient.db();
+  if (!indexPromise) {
+    indexPromise = ensureIndexes(db).catch(() => undefined);
+  }
+  await indexPromise;
+  return db;
 }

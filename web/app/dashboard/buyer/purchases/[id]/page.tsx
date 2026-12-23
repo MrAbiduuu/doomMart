@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, CheckCircle2, Clock3, CreditCard, FileArchive, Mail, ReceiptText, ShieldCheck, User } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, Clock3, CreditCard, Download, FileArchive, Mail, ReceiptText, ShieldCheck, User } from "lucide-react";
 
 import { PurchaseStatusBadge } from "@/components/dashboard/buyer/purchase-status-badge";
 import { requireServerRole } from "@/lib/auth-session";
@@ -144,14 +144,24 @@ function PurchaseContent({ purchase }: { purchase: BuyerPurchaseDetail }) {
               </div>
               <div className="shrink-0 text-right">
                 <p className="font-semibold text-foreground">{formatMoney(purchase.product.price, purchase.currency)}</p>
-                {purchase.product.id ? (
-                  <Link
-                    href={`/products/${encodeURIComponent(purchase.product.id)}`}
-                    className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary underline-offset-4 hover:underline"
-                  >
-                    View product <ArrowRight className="size-3" aria-hidden="true" />
-                  </Link>
-                ) : null}
+                <div className="mt-1 flex items-center justify-end gap-3">
+                  {purchase.product.id ? (
+                    <Link
+                      href={`/products/${encodeURIComponent(purchase.product.id)}`}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-primary underline-offset-4 hover:underline"
+                    >
+                      View product <ArrowRight className="size-3" aria-hidden="true" />
+                    </Link>
+                  ) : null}
+                  {purchase.status === "paid" && purchase.product.id ? (
+                    <a
+                      href={`/api/downloads/${encodeURIComponent(purchase.product.id)}`}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-primary underline-offset-4 hover:underline"
+                    >
+                      Download <Download className="size-3" aria-hidden="true" />
+                    </a>
+                  ) : null}
+                </div>
               </div>
             </div>
           </SectionCard>

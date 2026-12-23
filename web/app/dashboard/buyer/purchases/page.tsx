@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Eye } from "lucide-react";
+import { Download, Eye } from "lucide-react";
 
 import { PurchaseStatusBadge } from "@/components/dashboard/buyer/purchase-status-badge";
 import { StatCard } from "@/components/dashboard/seller/stat-card";
@@ -52,14 +52,26 @@ function PurchaseRow({ purchase }: { purchase: BuyerPurchase }) {
       </td>
       <td className="px-4 py-3 text-muted-foreground">{formatDate(purchase.date)}</td>
       <td className="px-4 py-3">
-        <Link
-          href={`/dashboard/buyer/purchases/${purchase.id}`}
-          aria-label={`View order for ${purchase.productName}`}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
-        >
-          <Eye className="size-3.5" aria-hidden="true" />
-          View
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link
+            href={`/dashboard/buyer/purchases/${purchase.id}`}
+            aria-label={`View order for ${purchase.productName}`}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+          >
+            <Eye className="size-3.5" aria-hidden="true" />
+            View
+          </Link>
+          {purchase.status === "paid" && purchase.productId ? (
+            <a
+              href={`/api/downloads/${encodeURIComponent(purchase.productId)}`}
+              aria-label={`Download ${purchase.productName}`}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary/20"
+            >
+              <Download className="size-3.5" aria-hidden="true" />
+              Download
+            </a>
+          ) : null}
+        </div>
       </td>
     </tr>
   );
