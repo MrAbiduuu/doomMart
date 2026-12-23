@@ -1,5 +1,6 @@
 "use client";
 
+import { Archive, Check, Trash2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -7,7 +8,10 @@ type ProductModerationActionsProps = {
   productId: string;
 };
 
-const buttonBase = "rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors disabled:cursor-wait disabled:opacity-50";
+const iconButtonBase =
+  "inline-flex h-8 w-8 items-center justify-center rounded-lg border transition-colors disabled:cursor-wait disabled:opacity-50";
+
+const iconClass = "h-4 w-4";
 
 export function ProductModerationActions({ productId }: ProductModerationActionsProps) {
   const router = useRouter();
@@ -59,11 +63,26 @@ export function ProductModerationActions({ productId }: ProductModerationActions
   return (
     <div className="flex min-w-[220px] flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" disabled={busy} onClick={() => void moderateStatus("approved")} className={`${buttonBase} border-primary/30 bg-primary/10 text-primary hover:bg-primary/20`}>
-          Approve
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => void moderateStatus("approved")}
+          aria-label="Approve product"
+          title="Approve"
+          className={`${iconButtonBase} border-primary/30 bg-primary/10 text-primary hover:bg-primary/20`}
+        >
+          <Check className={iconClass} aria-hidden="true" />
         </button>
-        <button type="button" disabled={busy} onClick={() => setMode(mode === "reject" ? null : "reject")} className={`${buttonBase} border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20`}>
-          Reject
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => setMode(mode === "reject" ? null : "reject")}
+          aria-label="Reject product"
+          title="Reject"
+          aria-expanded={mode === "reject"}
+          className={`${iconButtonBase} border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20`}
+        >
+          <X className={iconClass} aria-hidden="true" />
         </button>
         <button
           type="button"
@@ -75,9 +94,15 @@ export function ProductModerationActions({ productId }: ProductModerationActions
             }
             void run(`/api/admin/products/${encodeURIComponent(productId)}`, "PATCH").then(() => setConfirming(null));
           }}
-          className={`${buttonBase} border-border bg-background text-foreground hover:bg-muted`}
+          aria-label={confirming === "archive" ? "Confirm archive" : "Archive product"}
+          title={confirming === "archive" ? "Confirm archive" : "Archive"}
+          className={`${iconButtonBase} ${
+            confirming === "archive"
+              ? "border-primary/50 bg-primary/15 text-primary ring-2 ring-primary/30"
+              : "border-border bg-background text-foreground hover:bg-muted"
+          }`}
         >
-          {confirming === "archive" ? "Confirm archive?" : "Archive"}
+          {confirming === "archive" ? <Check className={iconClass} aria-hidden="true" /> : <Archive className={iconClass} aria-hidden="true" />}
         </button>
         <button
           type="button"
@@ -89,9 +114,15 @@ export function ProductModerationActions({ productId }: ProductModerationActions
             }
             void run(`/api/admin/products/${encodeURIComponent(productId)}`, "DELETE").then(() => setConfirming(null));
           }}
-          className={`${buttonBase} border-destructive/30 bg-background text-destructive hover:bg-destructive/10`}
+          aria-label={confirming === "delete" ? "Confirm delete" : "Delete product"}
+          title={confirming === "delete" ? "Confirm delete" : "Delete"}
+          className={`${iconButtonBase} ${
+            confirming === "delete"
+              ? "border-destructive/50 bg-destructive/15 text-destructive ring-2 ring-destructive/30"
+              : "border-destructive/30 bg-background text-destructive hover:bg-destructive/10"
+          }`}
         >
-          {confirming === "delete" ? "Confirm delete?" : "Delete"}
+          {confirming === "delete" ? <Check className={iconClass} aria-hidden="true" /> : <Trash2 className={iconClass} aria-hidden="true" />}
         </button>
       </div>
 
@@ -105,10 +136,24 @@ export function ProductModerationActions({ productId }: ProductModerationActions
             className="w-full rounded-md border border-input bg-background px-2 py-1.5 text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
           <div className="mt-1.5 flex gap-2">
-            <button type="button" disabled={busy} onClick={() => void moderateStatus("rejected")} className={`${buttonBase} border-destructive/30 bg-destructive/15 text-destructive`}>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void moderateStatus("rejected")}
+              className={`${iconButtonBase} w-auto gap-1.5 border-destructive/30 bg-destructive/15 px-2.5 text-destructive`}
+            >
+              <Check className={iconClass} aria-hidden="true" />
               Confirm rejection
             </button>
-            <button type="button" onClick={() => { setMode(null); setReason(""); }} className={`${buttonBase} border-border bg-background text-foreground`}>
+            <button
+              type="button"
+              onClick={() => {
+                setMode(null);
+                setReason("");
+              }}
+              className={`${iconButtonBase} w-auto gap-1.5 border-border bg-background px-2.5 text-foreground`}
+            >
+              <X className={iconClass} aria-hidden="true" />
               Cancel
             </button>
           </div>

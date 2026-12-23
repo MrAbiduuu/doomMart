@@ -1,6 +1,14 @@
 import type { ObjectId } from "mongodb";
 
-export type ProductStatus = "pending" | "approved" | "rejected";
+export type ProductStatus = "pending" | "approved" | "rejected" | "archived";
+
+export interface ProductModerationEntry {
+  status: string;
+  reason?: string;
+  adminId: string;
+  adminName: string;
+  at: Date;
+}
 
 export interface Product {
   _id?: ObjectId | string;
@@ -22,5 +30,8 @@ export interface Product {
   seller?: { _id: string; name: string };
   digitalFileId?: ObjectId | string;
   digitalFileName?: string;
+  rejectionReason?: string;
+  moderationHistory?: ProductModerationEntry[];
   createdAt?: Date;
+  updatedAt?: Date;
 }

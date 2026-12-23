@@ -37,11 +37,25 @@ function pickString(source: Record<string, unknown>, keys: string[]): string {
   return "";
 }
 
+function toIdString(value: unknown): string | null {
+  if (typeof value === "string" && value.trim()) {
+    return value;
+  }
+  if (typeof value === "number") {
+    return String(value);
+  }
+  if (value && typeof value === "object") {
+    const text = String(value);
+    return text && text !== "[object Object]" ? text : null;
+  }
+  return null;
+}
+
 function normalizeReview(value: unknown): AdminReview | null {
   if (!isRecord(value)) {
     return null;
   }
-  const id = typeof value._id === "string" ? value._id : typeof value.id === "string" ? value.id : null;
+  const id = toIdString(value._id) ?? toIdString(value.id);
   if (!id) {
     return null;
   }

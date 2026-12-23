@@ -6,7 +6,9 @@ import { ArrowLeft, BadgeCheck, Package, Star } from "lucide-react";
 
 import { BuyNowButton } from "@/components/products/buy-now-button";
 import { ProductReviews } from "@/components/products/product-reviews";
+import { getServerSession } from "@/lib/auth-session";
 import { formatPrice, getDiscountPercent, getProductById } from "@/lib/home/products";
+import { getProductReviews } from "@/lib/products/reviews";
 
 type ProductPageProps = {
   params: Promise<{ id: string }>;
@@ -66,8 +68,21 @@ export default async function ProductDetailsPage({ params }: ProductPageProps) {
   const currentPrice = formatPrice(product.price);
   const originalPrice = formatPrice(product.originalPrice);
   const discount = getDiscountPercent(product.price, product.originalPrice);
-  const rating = typeof product.rating === "number" ? product.rating : null;
-  const reviewCount = typeof product.reviewCount === "number" ? product.reviewCount : null;
+  const productKey = String(product._id ?? id);
+  const session = await getServerSession();
+  const reviewsData = await getProductReviews(productKey, session?.user?.id);
+  const rating =
+    reviewsData.count > 0
+      ? reviewsData.average
+      : typeof product.rating === "number"
+        ? product.rating
+        : null;
+  const reviewCount =
+    reviewsData.count > 0
+      ? reviewsData.count
+      : typeof product.reviewCount === "number"
+        ? product.reviewCount
+        : null;
   const tags = [product.category, product.fileType].filter(
     (value): value is string => typeof value === "string" && value.trim().length > 0
   );
@@ -227,7 +242,16 @@ export default async function ProductDetailsPage({ params }: ProductPageProps) {
           </div>
         </div>
 
-        <ProductReviews reviewCount={reviewCount ?? undefined} />
+        <ProductReviews
+          productId={productKey}
+          average={reviewsData.average}
+          count={reviewsData.count}
+          reviews={reviewsData.reviews}
+          distribution={reviewsData.distribution}
+          canReview={Boolean(session?.user)}
+          userRating={reviewsData.viewerRating}
+          signInHref={`/sign-in?callbackUrl=${encodeURIComponent(`/products/${productKey}`)}`}
+        />
       </section>
     </main>
   );

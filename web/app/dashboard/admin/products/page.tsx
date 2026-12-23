@@ -82,6 +82,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
     { value: "pending", label: "Pending" },
     { value: "approved", label: "Approved" },
     { value: "rejected", label: "Rejected" },
+    { value: "archived", label: "Archived" },
   ];
   const totalPages = Math.max(1, Math.ceil(total / limit));
 

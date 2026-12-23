@@ -11,6 +11,10 @@ const statusConfig: Record<string, { label: string; className: string }> = {
     label: "Rejected",
     className: "border-destructive/30 bg-destructive/10 text-destructive",
   },
+  archived: {
+    label: "Archived",
+    className: "border-border bg-muted text-muted-foreground",
+  },
 };
 
 type StatusBadgeProps = {
