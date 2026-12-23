@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, BadgeCheck, Package, Star } from "lucide-react";
 
+import { AddToCartButton } from "@/components/cart/add-to-cart-button";
 import { BuyNowButton } from "@/components/products/buy-now-button";
 import { ProductReviews } from "@/components/products/product-reviews";
 import { getServerSession } from "@/lib/auth-session";
@@ -214,6 +215,7 @@ export default async function ProductDetailsPage({ params }: ProductPageProps) {
 
             <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-start">
               <BuyNowButton productName={name} productId={productKey} />
+              <AddToCartButton productId={productKey} productName={name} />
               <p className="text-xs leading-5 text-muted-foreground sm:max-w-[16rem] sm:pt-2">
                 Secure payment with Stripe. Your digital download will be ready after payment.
               </p>

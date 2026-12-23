@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
+import { AddToCartButton } from "@/components/cart/add-to-cart-button";
 import { getProductHref } from "@/lib/home/products";
 import type { Product } from "@/lib/home/types";
 import { ProductCategoryBadge, ProductRating } from "./product-badges";
@@ -15,6 +16,7 @@ function getDescription(product: Product): string {
 
 export function FeaturedProductCard({ product }: { product: Product }) {
   const href = getProductHref(product);
+  const productId = product._id ?? product.slug ?? null;
 
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-[16px] border border-border bg-card text-card-foreground shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/35 hover:shadow-xl">
@@ -61,16 +63,19 @@ export function FeaturedProductCard({ product }: { product: Product }) {
 
         <div className="mt-5 border-t border-border" />
 
-        <div className="mt-5 flex items-end justify-between gap-4">
+        <div className="mt-5 flex items-end justify-between gap-3">
           <ProductPrice price={product.price} originalPrice={product.originalPrice} />
 
-          <Link
-            href={href}
-            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-secondary px-4 py-2.5 text-sm font-medium text-secondary-foreground transition-all duration-200 hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            View
-            <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
-          </Link>
+          <div className="flex shrink-0 items-center gap-2">
+            {productId ? <AddToCartButton productId={productId} productName={product.name} variant="compact" /> : null}
+            <Link
+              href={href}
+              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-secondary px-4 py-2.5 text-sm font-medium text-secondary-foreground transition-all duration-200 hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              View
+              <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       </div>
     </article>

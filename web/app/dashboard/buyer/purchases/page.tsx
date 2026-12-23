@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { Eye } from "lucide-react";
 
+import { PurchaseStatusBadge } from "@/components/dashboard/buyer/purchase-status-badge";
 import { StatCard } from "@/components/dashboard/seller/stat-card";
 import { requireServerRole } from "@/lib/auth-session";
 import { getBuyerPurchases, type BuyerPurchase } from "@/lib/buyer/purchases";
@@ -29,23 +31,6 @@ function formatDate(value: string | null): string {
     : date.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
 }
 
-const STATUS_STYLES: Record<BuyerPurchase["status"], { label: string; className: string }> = {
-  paid: { label: "Payment done", className: "border-primary/30 bg-primary/10 text-primary" },
-  pending: { label: "Payment pending", className: "border-border bg-secondary text-secondary-foreground" },
-  failed: { label: "Payment failed", className: "border-destructive/30 bg-destructive/10 text-destructive" },
-  refunded: { label: "Refunded", className: "border-destructive/30 bg-destructive/10 text-destructive" },
-  unknown: { label: "Unknown", className: "border-border bg-background text-muted-foreground" },
-};
-
-function PurchaseStatusBadge({ status }: { status: BuyerPurchase["status"] }) {
-  const { label, className } = STATUS_STYLES[status];
-  return (
-    <span className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium ${className}`}>
-      {label}
-    </span>
-  );
-}
-
 function PurchaseRow({ purchase }: { purchase: BuyerPurchase }) {
   return (
     <tr className="border-t border-border transition-colors hover:bg-muted/40">
@@ -66,7 +51,16 @@ function PurchaseRow({ purchase }: { purchase: BuyerPurchase }) {
         <PurchaseStatusBadge status={purchase.status} />
       </td>
       <td className="px-4 py-3 text-muted-foreground">{formatDate(purchase.date)}</td>
-      <td className="px-4 py-3 font-mono text-xs text-muted-foreground">{purchase.transactionId || "—"}</td>
+      <td className="px-4 py-3">
+        <Link
+          href={`/dashboard/buyer/purchases/${purchase.id}`}
+          aria-label={`View order for ${purchase.productName}`}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+        >
+          <Eye className="size-3.5" aria-hidden="true" />
+          View
+        </Link>
+      </td>
     </tr>
   );
 }
@@ -142,7 +136,7 @@ export default async function BuyerPurchasesPage() {
                   <th className="px-4 py-3 font-medium">Amount</th>
                   <th className="px-4 py-3 font-medium">Status</th>
                   <th className="px-4 py-3 font-medium">Date</th>
-                  <th className="px-4 py-3 font-medium">Reference</th>
+                  <th className="px-4 py-3 font-medium">Details</th>
                 </tr>
               </thead>
               <tbody>

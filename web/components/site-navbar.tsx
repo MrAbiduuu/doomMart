@@ -3,12 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { LogOut, Menu, Moon, Search, ShoppingCart, Sun, X } from "lucide-react";
+import { LogOut, Menu, Moon, Search, Sun, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 import { useTheme } from "@/components/theme-provider";
 
 import DoomMartLogo from "@/app/DoomMartLogo.png";
+import { CartNavButton } from "@/components/cart/cart-nav-button";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
@@ -106,15 +107,7 @@ export function SiteNavbar() {
           >
             <Search className="size-4" aria-hidden="true" />
           </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            render={<Link href="/cart" aria-label="Cart" />}
-            nativeButton={false}
-            className="text-muted-foreground hover:bg-accent hover:text-primary"
-          >
-            <ShoppingCart className="size-4" aria-hidden="true" />
-          </Button>
+          <CartNavButton className="text-muted-foreground hover:bg-accent hover:text-primary" />
           <div className="mx-1 h-5 w-px bg-primary/20" aria-hidden="true" />
           {user ? (
             <>
@@ -220,16 +213,11 @@ export function SiteNavbar() {
               <Search className="size-4" aria-hidden="true" data-icon="inline-start" />
               Search
             </Button>
-            <Button
-              variant="outline"
-              render={<Link href="/cart" aria-label="Cart" />}
-              nativeButton={false}
+            <CartNavButton
+              label="Cart"
               className="flex-1"
               onClick={() => setMobileOpen(false)}
-            >
-              <ShoppingCart className="size-4" aria-hidden="true" data-icon="inline-start" />
-              Cart
-            </Button>
+            />
           </div>
           <div className="mt-3 flex flex-col gap-2">
             {user ? (

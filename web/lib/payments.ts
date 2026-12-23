@@ -1,7 +1,9 @@
 import "server-only";
 
+import { randomInt } from "node:crypto";
 import type Stripe from "stripe";
 
+import { removePurchasedFromCart } from "@/lib/cart";
 import { getDb } from "@/lib/db/mongodb";
 
 export interface RecordedPayment {
@@ -13,6 +15,12 @@ export interface RecordedPayment {
   productId: string | null;
 }
 
+export interface PendingCheckoutItem {
+  productId: string;
+  productName: string;
+  amountCents: number;
+}
+
 export interface PendingCheckoutInput {
   sessionId: string;
   buyerId: string;
@@ -21,6 +29,19 @@ export interface PendingCheckoutInput {
   productName: string;
   amountCents: number;
   currency: string;
+  /** All products in the checkout (cart checkouts can have several). */
+  items?: PendingCheckoutItem[];
+}
+
+const ORDER_ID_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+/** Short human-readable order reference, e.g. `DM-7KQ2M9XA-4831`. */
+function createOrderId(): string {
+  let body = "";
+  for (let index = 0; index < 8; index += 1) {
+    body += ORDER_ID_ALPHABET[randomInt(ORDER_ID_ALPHABET.length)];
+  }
+  return `DM-${body}-${randomInt(1000, 10000)}`;
 }
 
 /**
@@ -31,7 +52,7 @@ export interface PendingCheckoutInput {
  */
 export async function recordPendingCheckout(input: PendingCheckoutInput): Promise<void> {
   const now = new Date();
-  const document = {
+  const document: Record<string, unknown> = {
     stripeSessionId: input.sessionId,
     buyerId: input.buyerId,
     buyerEmail: input.buyerEmail,
@@ -49,11 +70,17 @@ export async function recordPendingCheckout(input: PendingCheckoutInput): Promis
     updatedAt: now,
   };
 
+  if (input.items && input.items.length > 0) {
+    document.items = input.items;
+    document.productIds = input.items.map((item) => item.productId);
+    document.productNames = input.items.map((item) => item.productName);
+  }
+
   try {
     const db = await getDb();
     await db.collection("payments").updateOne(
       { stripeSessionId: input.sessionId },
-      { $set: document, $setOnInsert: { createdAt: now } },
+      { $set: document, $setOnInsert: { orderId: createOrderId(), createdAt: now } },
       { upsert: true }
     );
   } catch {
@@ -94,6 +121,18 @@ export async function recordStripePayment(session: Stripe.Checkout.Session): Pro
   const productName = session.line_items?.data[0]?.description ?? null;
   const now = new Date();
 
+  // Products covered by this payment - used to clean the buyer's cart.
+  const purchasedIds = new Set<string>();
+  if (productId) {
+    purchasedIds.add(productId);
+  }
+  for (const id of (session.metadata?.productIds ?? "").split(",")) {
+    const trimmed = id.trim();
+    if (trimmed) {
+      purchasedIds.add(trimmed);
+    }
+  }
+
   const document: Record<string, unknown> = {
     stripeSessionId: session.id,
     transactionId,
@@ -128,11 +167,16 @@ export async function recordStripePayment(session: Stripe.Checkout.Session): Pro
     const db = await getDb();
     await db.collection("payments").updateOne(
       { stripeSessionId: session.id },
-      { $set: document, $setOnInsert: { createdAt: now } },
+      { $set: document, $setOnInsert: { orderId: createOrderId(), createdAt: now } },
       { upsert: true }
     );
   } catch {
     return null;
+  }
+
+  // Checked-out products leave the cart once the payment is verified.
+  if (buyerId && purchasedIds.size > 0) {
+    await removePurchasedFromCart(buyerId, [...purchasedIds]);
   }
 
   return {
