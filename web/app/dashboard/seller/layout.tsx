@@ -5,6 +5,7 @@ import { requireServerRole } from "@/lib/auth-session";
 
 const items = [
   { label: "Overview", href: "/dashboard/seller" },
+  { label: "DoomBot", href: "/dashboard/seller/doombot" },
   { label: "My Products", href: "/dashboard/seller/products" },
   { label: "Add Product", href: "/dashboard/seller/products/new" },
   { label: "Sales", href: "/dashboard/seller/sales" },
