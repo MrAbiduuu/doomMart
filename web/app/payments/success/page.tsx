@@ -12,7 +12,14 @@ export const metadata: Metadata = {
   description: "Your DoomMart payment has been confirmed.",
 };
 
-const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+function formatAmount(cents: number, currency: string | null): string {
+  const code = (currency ?? "usd").toUpperCase();
+  try {
+    return new Intl.NumberFormat("en-US", { style: "currency", currency: code }).format(cents / 100);
+  } catch {
+    return `${(cents / 100).toFixed(2)} ${code}`;
+  }
+}
 
 type PaymentSuccessPageProps = { searchParams: Promise<{ session_id?: string }> };
 
@@ -40,7 +47,7 @@ export default async function PaymentSuccessPage({ searchParams }: PaymentSucces
   const recordedPayment = paid ? await recordStripePayment(session) : null;
   const productId = typeof session.metadata?.productId === "string" ? session.metadata.productId : null;
   const email = session.customer_details?.email ?? null;
-  const amount = session.amount_total !== null ? money.format(session.amount_total / 100) : null;
+  const amount = session.amount_total !== null ? formatAmount(session.amount_total, session.currency) : null;
   const productName = session.line_items?.data[0]?.description ?? null;
 
   if (!paid) {

@@ -13,6 +13,54 @@ export interface RecordedPayment {
   productId: string | null;
 }
 
+export interface PendingCheckoutInput {
+  sessionId: string;
+  buyerId: string;
+  buyerEmail: string | null;
+  productId: string;
+  productName: string;
+  amountCents: number;
+  currency: string;
+}
+
+/**
+ * Saves a `pending` payment row as soon as Stripe Checkout starts, so the
+ * purchase is visible in the buyer dashboard before the success page is
+ * reached. `recordStripePayment` later upgrades the same row (same
+ * `stripeSessionId`) to `paid`.
+ */
+export async function recordPendingCheckout(input: PendingCheckoutInput): Promise<void> {
+  const now = new Date();
+  const document = {
+    stripeSessionId: input.sessionId,
+    buyerId: input.buyerId,
+    buyerEmail: input.buyerEmail,
+    customerEmail: input.buyerEmail,
+    productId: input.productId,
+    productName: input.productName,
+    gateway: "stripe",
+    provider: "stripe",
+    amount: input.amountCents / 100,
+    amountCents: input.amountCents,
+    currency: input.currency.toLowerCase(),
+    status: "pending",
+    paymentStatus: "unpaid",
+    checkoutStatus: "open",
+    updatedAt: now,
+  };
+
+  try {
+    const db = await getDb();
+    await db.collection("payments").updateOne(
+      { stripeSessionId: input.sessionId },
+      { $set: document, $setOnInsert: { createdAt: now } },
+      { upsert: true }
+    );
+  } catch {
+    // Bookkeeping only: a database hiccup must not block checkout.
+  }
+}
+
 function referenceId(value: string | { id: string } | null): string | null {
   if (!value) {
     return null;
@@ -46,9 +94,8 @@ export async function recordStripePayment(session: Stripe.Checkout.Session): Pro
   const productName = session.line_items?.data[0]?.description ?? null;
   const now = new Date();
 
-  const document = {
+  const document: Record<string, unknown> = {
     stripeSessionId: session.id,
-    stripePaymentIntentId: paymentIntentId,
     transactionId,
     buyerId,
     buyerEmail,
@@ -66,6 +113,16 @@ export async function recordStripePayment(session: Stripe.Checkout.Session): Pro
     paidAt: now,
     updatedAt: now,
   };
+  if (paymentIntentId) {
+    document.stripePaymentIntentId = paymentIntentId;
+  }
+  // Never overwrite details saved at checkout start with missing Stripe data
+  // (webhook events, for example, don't include expanded line items).
+  for (const key of ["buyerId", "buyerEmail", "customerEmail", "productId", "productName"]) {
+    if (document[key] == null) {
+      delete document[key];
+    }
+  }
 
   try {
     const db = await getDb();
@@ -81,7 +138,7 @@ export async function recordStripePayment(session: Stripe.Checkout.Session): Pro
   return {
     sessionId: session.id,
     transactionId,
-    amount: document.amount,
+    amount: amountCents / 100,
     currency,
     buyerEmail,
     productId,

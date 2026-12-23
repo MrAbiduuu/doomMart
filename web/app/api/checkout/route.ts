@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { getServerSession } from "@/lib/auth-session";
 import { getProductById } from "@/lib/home/products";
+import { recordPendingCheckout } from "@/lib/payments";
 import { getUserRole } from "@/lib/rbac";
 import { stripe } from "@/lib/stripe";
 
@@ -83,6 +84,19 @@ export async function POST(request: Request) {
     if (!checkout.url) {
       return NextResponse.json({ message: "Stripe did not return a checkout URL." }, { status: 502 });
     }
+
+    // Track the purchase as pending right away; the success page or the
+    // Stripe webhook marks the same record as paid.
+    await recordPendingCheckout({
+      sessionId: checkout.id,
+      buyerId: session.user.id,
+      buyerEmail: session.user.email || null,
+      productId,
+      productName: product.name,
+      amountCents: unitAmount,
+      currency: "usd",
+    });
+
     return NextResponse.json({ url: checkout.url });
   } catch (error) {
     console.error("Stripe checkout session creation failed:", error);

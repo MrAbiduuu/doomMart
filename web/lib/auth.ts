@@ -31,6 +31,16 @@ async function createAuth() {
           defaultValue: "buyer",
           input: false,
         },
+        phone: {
+          type: "string",
+          required: false,
+          input: true,
+        },
+        bio: {
+          type: "string",
+          required: false,
+          input: true,
+        },
       },
     },
     socialProviders: {
