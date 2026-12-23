@@ -213,9 +213,9 @@ export default async function ProductDetailsPage({ params }: ProductPageProps) {
             ) : null}
 
             <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-start">
-              <BuyNowButton productName={name} />
+              <BuyNowButton productName={name} productId={productKey} />
               <p className="text-xs leading-5 text-muted-foreground sm:max-w-[16rem] sm:pt-2">
-                Instant digital delivery after purchase (when checkout is enabled).
+                Secure payment with Stripe. Your digital download will be ready after payment.
               </p>
             </div>
 

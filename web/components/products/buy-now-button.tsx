@@ -1,32 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
 import { ShoppingBag } from "lucide-react";
 
-export function BuyNowButton({ productName }: { productName: string }) {
-  const [message, setMessage] = useState<string | null>(null);
-
+export function BuyNowButton({ productName, productId }: { productName: string; productId: string }) {
   return (
-    <div>
-      <button
-        type="button"
-        onClick={() =>
-          setMessage("Checkout isn’t available yet. Payment will be added soon.")
-        }
-        aria-disabled="true"
-        aria-label={`Buy ${productName} (coming soon)`}
-        className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground opacity-80 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-auto"
-      >
-        <ShoppingBag className="size-4" aria-hidden="true" />
-        Buy Now
-      </button>
-      {message ? (
-        <p className="mt-2 text-xs text-muted-foreground" role="status">
-          {message}
-        </p>
-      ) : (
-        <p className="mt-2 text-xs text-muted-foreground">Secure checkout coming soon.</p>
-      )}
-    </div>
+    <Link
+      href={`/payments?productId=${encodeURIComponent(productId)}`}
+      aria-label={`Buy ${productName}`}
+      className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground transition hover:-translate-y-0.5 hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:w-auto"
+    >
+      <ShoppingBag className="size-4" aria-hidden="true" />
+      Buy Now
+    </Link>
   );
 }
