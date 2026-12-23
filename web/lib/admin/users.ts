@@ -1,6 +1,6 @@
 import "server-only";
 
-import { ObjectId } from "mongodb";
+import { ObjectId, type Document, type UpdateFilter } from "mongodb";
 
 import { getDb } from "@/lib/db/mongodb";
 import { fetchAdminApi } from "./api";
@@ -261,6 +261,58 @@ export interface UpdateAdminUserRoleResult {
   role?: AdminUserRole;
 }
 
+/** Typed wrapper for pushing an entry onto the user's moderation history. */
+function moderationPush(entry: Record<string, unknown>): UpdateFilter<Document> {
+  return { $push: { moderationHistory: entry } } as unknown as UpdateFilter<Document>;
+}
+
+export interface AdminUserStatusResult {
+  ok: boolean;
+  status: number;
+  message: string;
+}
+
+/** Blocks or unblocks an account; the last active admin can't be blocked. */
+export async function updateAdminUserStatus(id: string, blocked: boolean): Promise<AdminUserStatusResult> {
+  if (!/^[a-f\d]{24}$/i.test(id)) {
+    return { ok: false, status: 400, message: "Invalid user id." };
+  }
+
+  try {
+    const db = await getDb();
+    const users = db.collection("users");
+    const _id = new ObjectId(id);
+
+    const target = await users.findOne({ _id }, { projection: { role: 1 } });
+    if (!target) {
+      return { ok: false, status: 404, message: "User not found." };
+    }
+
+    if (blocked && target.role === "admin") {
+      const activeAdmins = await users.countDocuments({
+        role: "admin",
+        banned: { $ne: true },
+        blocked: { $ne: true },
+        status: { $nin: ["blocked", "banned"] },
+      });
+      if (activeAdmins <= 1) {
+        return { ok: false, status: 409, message: "The last active admin can't be blocked." };
+      }
+    }
+
+    const now = new Date();
+    await users.updateOne(
+      { _id },
+      { $set: { banned: blocked, blocked, status: blocked ? "blocked" : "active", updatedAt: now } }
+    );
+    await users.updateOne({ _id }, moderationPush({ action: blocked ? "blocked" : "unblocked", at: now }));
+
+    return { ok: true, status: 200, message: blocked ? "User blocked." : "User unblocked." };
+  } catch {
+    return { ok: false, status: 500, message: "Unable to update this user. Check the database connection." };
+  }
+}
+
 export async function updateAdminUserRole(
   id: string,
   role: AdminUserRole
@@ -295,7 +347,9 @@ export async function updateAdminUserRole(
       }
     }
 
-    await users.updateOne({ _id }, { $set: { role, updatedAt: new Date() } });
+    const now = new Date();
+    await users.updateOne({ _id }, { $set: { role, updatedAt: now } });
+    await users.updateOne({ _id }, moderationPush({ action: "role_changed", from: currentRole, to: role, at: now }));
 
     return { ok: true, status: 200, message: `Role changed to ${role}.`, role };
   } catch {

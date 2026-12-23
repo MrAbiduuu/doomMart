@@ -68,7 +68,10 @@ function objectIdCandidates(id: string): unknown[] {
 /**
  * Reviews written by one buyer, enriched with the seller of each reviewed product.
  */
-export async function getBuyerReviews(buyerId: string): Promise<BuyerReviewsData> {
+export async function getBuyerReviews(
+  buyerId: string,
+  options: { search?: string } = {}
+): Promise<BuyerReviewsData> {
   const empty: BuyerReviewsData = { reviews: [], total: 0, averageRating: null, error: null };
   if (!buyerId) {
     return empty;
@@ -77,9 +80,15 @@ export async function getBuyerReviews(buyerId: string): Promise<BuyerReviewsData
   try {
     const db = await getDb();
 
+    const filter: Record<string, unknown> = { userId: { $in: objectIdCandidates(buyerId) } };
+    const search = options.search?.trim();
+    if (search) {
+      filter.productName = { $regex: search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" };
+    }
+
     const documents = await db
       .collection("reviews")
-      .find({ userId: { $in: objectIdCandidates(buyerId) } })
+      .find(filter)
       .sort({ createdAt: -1 })
       .limit(100)
       .toArray();

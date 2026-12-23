@@ -48,8 +48,13 @@ function normalizeApplication(value: unknown): AdminApplication | null {
   if (!isRecord(value)) {
     return null;
   }
+  // Raw Mongo documents hold `_id` as an ObjectId, API payloads as a string.
   const id =
-    typeof value._id === "string" ? value._id : typeof value.id === "string" ? value.id : null;
+    value._id != null
+      ? String(value._id)
+      : typeof value.id === "string"
+        ? value.id
+        : null;
   if (!id) {
     return null;
   }

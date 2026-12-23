@@ -5,7 +5,13 @@ import { useState } from "react";
 
 const buttonBase = "rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors disabled:cursor-wait disabled:opacity-50";
 
-export function ApplicationReviewActions({ applicationId }: { applicationId: string }) {
+export function ApplicationReviewActions({
+  applicationId,
+  status,
+}: {
+  applicationId: string;
+  status: string;
+}) {
   const router = useRouter();
   const [confirmingApprove, setConfirmingApprove] = useState(false);
   const [rejecting, setRejecting] = useState(false);
@@ -60,6 +66,10 @@ export function ApplicationReviewActions({ applicationId }: { applicationId: str
       setRejecting(false);
       setReason("");
     }
+  }
+
+  if ((status || "").toLowerCase() !== "pending") {
+    return <span className="text-xs font-medium text-muted-foreground capitalize">Reviewed</span>;
   }
 
   return (

@@ -4,6 +4,7 @@ import { Star } from "lucide-react";
 
 import { getServerSession } from "@/lib/auth-session";
 import { getBuyerReviews, type BuyerReviewItem } from "@/lib/buyer/reviews";
+import { DeleteReviewButton } from "@/components/dashboard/buyer/delete-review-button";
 
 export const metadata: Metadata = {
   title: "My Reviews",
@@ -83,14 +84,16 @@ function ReviewCard({ review }: { review: BuyerReviewItem }) {
         <span className="rounded-full border border-border bg-secondary px-2.5 py-0.5 font-medium capitalize text-secondary-foreground">
           {review.status}
         </span>
+        {review.productId ? <DeleteReviewButton productId={review.productId} /> : null}
       </div>
     </li>
   );
 }
 
-export default async function BuyerReviewsPage() {
+export default async function BuyerReviewsPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const { q = "" } = await searchParams;
   const session = await getServerSession();
-  const { reviews, total, averageRating, error } = await getBuyerReviews(session?.user.id ?? "");
+  const { reviews, total, averageRating, error } = await getBuyerReviews(session?.user.id ?? "", { search: q });
 
   return (
     <div className="space-y-6">
@@ -114,6 +117,24 @@ export default async function BuyerReviewsPage() {
           </Link>
         </div>
       ) : null}
+
+      <form method="get" className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 sm:flex-row sm:items-end">
+        <label className="flex-1">
+          <span className="block text-sm font-medium text-foreground">Filter by product</span>
+          <input
+            name="q"
+            defaultValue={q}
+            placeholder="Product name"
+            className="mt-1.5 h-11 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          />
+        </label>
+        <button type="submit" className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90">
+          Filter
+        </button>
+        <Link href="/dashboard/buyer/reviews" className="rounded-lg border border-border bg-background px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted">
+          Reset
+        </Link>
+      </form>
 
       <div className="flex flex-wrap gap-4 text-sm">
         <div className="rounded-2xl border border-border bg-card px-5 py-4">

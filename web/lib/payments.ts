@@ -165,9 +165,65 @@ export async function recordStripePayment(session: Stripe.Checkout.Session): Pro
 
   try {
     const db = await getDb();
-    await db.collection("payments").updateOne(
+    const payments = db.collection("payments");
+
+    // Verify the paid amount and currency against the checkout we started.
+    const existing = await payments.findOne(
+      { stripeSessionId: session.id },
+      { projection: { orderId: 1, amountCents: 1, currency: 1, items: 1 } }
+    );
+    const existingCents = typeof existing?.amountCents === "number" ? existing.amountCents : null;
+    if (existingCents !== null && existingCents !== amountCents) {
+      await payments.updateOne(
+        { stripeSessionId: session.id },
+        { $set: { status: "amount_mismatch", updatedAt: now } }
+      );
+      return null;
+    }
+    const expectedCurrency = (typeof existing?.currency === "string" ? existing.currency : "usd").toLowerCase();
+    if (currency !== expectedCurrency) {
+      await payments.updateOne(
+        { stripeSessionId: session.id },
+        { $set: { status: "currency_mismatch", updatedAt: now } }
+      );
+      return null;
+    }
+
+    await payments.updateOne(
       { stripeSessionId: session.id },
       { $set: document, $setOnInsert: { orderId: createOrderId(), createdAt: now } },
+      { upsert: true }
+    );
+
+    // Orders are created only from this verified payment event.
+    const saved = await payments.findOne(
+      { stripeSessionId: session.id },
+      { projection: { orderId: 1, items: 1 } }
+    );
+    const orderId = typeof saved?.orderId === "string" && saved.orderId ? saved.orderId : createOrderId();
+    const orderItems = Array.isArray(saved?.items)
+      ? saved.items
+      : [{ productId, productName, amountCents }];
+    await db.collection("orders").updateOne(
+      { stripeSessionId: session.id },
+      {
+        $set: {
+          orderId,
+          buyerId,
+          buyerEmail,
+          customerEmail: buyerEmail,
+          items: orderItems,
+          total: amountCents / 100,
+          amountCents,
+          currency,
+          paymentStatus: "paid",
+          orderStatus: "paid",
+          status: "paid",
+          transactionId,
+          updatedAt: now,
+        },
+        $setOnInsert: { _id: orderId, createdAt: now },
+      },
       { upsert: true }
     );
   } catch {

@@ -56,7 +56,7 @@ function ApplicationRow({ application }: { application: AdminApplication }) {
         ) : null}
       </td>
       <td className="px-4 py-3">
-        <ApplicationReviewActions applicationId={application.id} />
+        <ApplicationReviewActions applicationId={application.id} status={application.status} />
       </td>
     </tr>
   );

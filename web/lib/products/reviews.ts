@@ -3,6 +3,7 @@ import "server-only";
 import { ObjectId } from "mongodb";
 
 import { getDb } from "@/lib/db/mongodb";
+import { buyerPaymentFilter } from "@/lib/buyer/payment-records";
 import type {
   ProductRatingBucket,
   ProductReviewItem,
@@ -191,7 +192,7 @@ export async function submitProductReview(input: SubmitReviewInput): Promise<Sub
 
     const product = await products.findOne(
       objectId ? { $or: [{ _id: objectId }, { slug: input.productId }] } : { slug: input.productId },
-      { projection: { name: 1 } }
+      { projection: { name: 1, seller: 1 } }
     );
     if (!product) {
       return { ok: false, status: 404, message: "Product not found." };
@@ -199,6 +200,34 @@ export async function submitProductReview(input: SubmitReviewInput): Promise<Sub
 
     const productKey = String(product._id);
     const productName = typeof product.name === "string" ? product.name : "DoomMart product";
+
+    // Sellers can't review their own products.
+    const seller = product.seller;
+    const sellerId =
+      typeof seller === "string"
+        ? seller
+        : seller && typeof seller === "object" && "_id" in seller
+          ? String((seller as { _id: unknown })._id)
+          : "";
+    if (sellerId && sellerId === input.userId) {
+      return { ok: false, status: 403, message: "You can't review your own product." };
+    }
+
+    // Only verified buyers of this product can review it.
+    const purchased = await db.collection("payments").findOne(
+      {
+        $and: [
+          buyerPaymentFilter({ id: input.userId, email: input.userEmail || null }),
+          { $or: [{ productId: productKey }, { productIds: productKey }] },
+          { $or: [{ status: "paid" }, { status: "succeeded" }, { status: "complete" }, { paymentStatus: "paid" }] },
+        ],
+      },
+      { projection: { _id: 1 } }
+    );
+    if (!purchased) {
+      return { ok: false, status: 403, message: "Buy this product before reviewing it." };
+    }
+
     const reviews = db.collection("reviews");
     const now = new Date();
 
@@ -259,5 +288,52 @@ export async function submitProductReview(input: SubmitReviewInput): Promise<Sub
       status: 500,
       message: "Couldn't save your rating right now. Please try again.",
     };
+  }
+}
+
+/** Removes the signed-in buyer's own review and refreshes the product rating. */
+export async function deleteProductReview(input: {
+  productId: string;
+  userId: string;
+}): Promise<{ ok: boolean; status: number; message: string }> {
+  if (!input.userId) {
+    return { ok: false, status: 401, message: "Sign in to manage your review." };
+  }
+
+  try {
+    const db = await getDb();
+    const products = db.collection("products");
+    const objectId = /^[a-f\d]{24}$/i.test(input.productId) ? new ObjectId(input.productId) : null;
+    const product = await products.findOne(
+      objectId ? { $or: [{ _id: objectId }, { slug: input.productId }] } : { slug: input.productId },
+      { projection: { _id: 1 } }
+    );
+    if (!product) {
+      return { ok: false, status: 404, message: "Product not found." };
+    }
+
+    const productKey = String(product._id);
+    const reviews = db.collection("reviews");
+    const result = await reviews.deleteOne({ productId: productKey, userId: input.userId });
+    if (result.deletedCount === 0) {
+      return { ok: false, status: 404, message: "You haven't reviewed this product." };
+    }
+
+    const rows = (await reviews.aggregate([{ $match: { productId: productKey } }, ...SUMMARY_PIPELINE]).toArray()) as AggregationRow[];
+    const summary = summarize(rows);
+    await products.updateOne(
+      { _id: product._id },
+      {
+        $set: {
+          rating: summary.average !== null ? Math.round(summary.average * 100) / 100 : 0,
+          reviewCount: summary.count,
+          updatedAt: new Date(),
+        },
+      }
+    );
+
+    return { ok: true, status: 200, message: "Your review was removed." };
+  } catch {
+    return { ok: false, status: 500, message: "Couldn't remove your review right now. Please try again." };
   }
 }

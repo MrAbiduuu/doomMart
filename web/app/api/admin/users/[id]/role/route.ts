@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { logAdminAction } from "@/lib/admin/audit";
 import { APP_ROLE_VALUES, updateAdminUserRole, type AdminUserRole } from "@/lib/admin/users";
 import { getServerSession } from "@/lib/auth-session";
 import { getUserRole } from "@/lib/rbac";
@@ -28,6 +29,15 @@ export async function PATCH(request: Request, context: RouteContext) {
   if (!result.ok) {
     return NextResponse.json({ message: result.message }, { status: result.status });
   }
+
+  await logAdminAction({
+    actorId: user.id,
+    actorName: user.name || user.email || "DoomMart Admin",
+    action: "user.role_changed",
+    targetType: "user",
+    targetId: id,
+    metadata: { role },
+  });
 
   return NextResponse.json({ message: result.message, role: result.role });
 }

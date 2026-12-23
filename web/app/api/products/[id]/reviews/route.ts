@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { getServerSession } from "@/lib/auth-session";
-import { submitProductReview } from "@/lib/products/reviews";
+import { deleteProductReview, submitProductReview } from "@/lib/products/reviews";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -38,4 +38,16 @@ export async function POST(request: Request, context: RouteContext) {
     count: result.count,
     distribution: result.distribution,
   });
+}
+
+export async function DELETE(_request: Request, context: RouteContext) {
+  const session = await getServerSession();
+  const user = session?.user;
+  if (!user) {
+    return NextResponse.json({ message: "Sign in to manage your review." }, { status: 401 });
+  }
+
+  const { id } = await context.params;
+  const result = await deleteProductReview({ productId: id, userId: user.id });
+  return NextResponse.json({ message: result.message }, { status: result.status });
 }

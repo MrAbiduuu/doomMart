@@ -98,7 +98,7 @@ function UserRow({ user }: { user: AdminUser }) {
       </td>
       <td className="px-4 py-3 text-muted-foreground">{formatDate(user.createdAt)}</td>
       <td className="px-4 py-3">
-        <UserRoleActions userId={user.id} role={user.role} />
+        <UserRoleActions userId={user.id} role={user.role} blocked={user.status === "blocked"} />
       </td>
     </tr>
   );
