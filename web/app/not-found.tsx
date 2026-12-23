@@ -1,0 +1,31 @@
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, Compass, Search } from "lucide-react";
+
+export default function NotFound() {
+  return (
+    <main className="relative isolate flex min-h-[65svh] items-center overflow-hidden px-5 py-20 sm:px-8">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+        <div className="absolute left-1/2 top-1/2 size-[min(80vw,38rem)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-primary/10" />
+        <div className="absolute left-1/2 top-1/2 size-[min(58vw,27rem)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-primary/10" />
+        <div className="absolute left-1/2 top-1/2 size-[min(36vw,16rem)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/5 blur-3xl" />
+      </div>
+      <section className="mx-auto flex w-full max-w-3xl flex-col items-center text-center">
+        <div className="mb-7 flex size-14 items-center justify-center rounded-2xl border border-primary/20 bg-card text-primary shadow-sm">
+          <Compass className="size-7" strokeWidth={1.6} aria-hidden="true" />
+        </div>
+        <p className="text-xs font-semibold tracking-[0.24em] text-primary uppercase">Lost in the marketplace?</p>
+        <p className="mt-3 bg-gradient-to-b from-primary to-foreground/70 bg-clip-text text-[clamp(6rem,22vw,12rem)] leading-[0.85] font-bold tracking-[-0.09em] text-transparent" aria-hidden="true">404</p>
+        <h1 className="mt-7 text-3xl font-semibold tracking-tight sm:text-4xl">This page wandered off.</h1>
+        <p className="mt-3 max-w-md text-base leading-7 text-muted-foreground">The link may be old, or this page may have moved. Let’s get you back to something good.</p>
+        <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row">
+          <Link href="/" className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition hover:-translate-y-0.5 hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+            <ArrowLeft className="size-4" aria-hidden="true" /> Back to home
+          </Link>
+          <Link href="/explore" className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-border bg-card/70 px-5 text-sm font-semibold transition hover:border-primary/40 hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+            <Search className="size-4" aria-hidden="true" /> Explore products <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
+        </div>
+      </section>
+    </main>
+  );
+}
