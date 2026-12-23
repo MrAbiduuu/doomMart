@@ -10,6 +10,7 @@ const items = [
   { label: "Sales", href: "/dashboard/seller/sales" },
   { label: "Earnings", href: "/dashboard/seller/earnings" },
   { label: "Reviews", href: "/dashboard/seller/reviews" },
+  { label: "Profile", href: "/dashboard/seller/profile" },
 ];
 
 export default async function SellerDashboardLayout({ children }: { children: ReactNode }) {

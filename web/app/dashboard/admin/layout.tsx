@@ -11,6 +11,7 @@ const items = [
   { label: "Orders", href: "/dashboard/admin/orders" },
   { label: "Payments", href: "/dashboard/admin/payments" },
   { label: "Reviews", href: "/dashboard/admin/reviews" },
+  { label: "Profile", href: "/dashboard/admin/profile" },
 ];
 
 export default async function AdminDashboardLayout({ children }: { children: ReactNode }) {
