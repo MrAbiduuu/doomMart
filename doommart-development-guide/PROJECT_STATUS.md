@@ -25,7 +25,7 @@ This file tracks implementation progress across the 12 DoomMart development stag
 | 08 | Buyer Dashboard | Completed | 2026-12 | Overview stats + chart, purchases list/detail, private downloads, reviews with delete/filter, profile | Pages render; download ownership returns 401 unauthenticated | - |
 | 09 | Seller Dashboard and Financial Analytics | Completed | 2026-12 | Overview, products, sales, earnings, orders, analytics, read-only reviews, profile | Pages render | - |
 | 10 | Admin Dashboard and Platform Management | Completed | 2026-12 | Overview, users (role/block), sellers, applications, products, orders, payments, reviews, profile, audit log | Pages render; block/role flows typechecked | - |
-| 11 | Gemini AI Recommendations and Advanced Technical Challenges | In Progress | - | DoomBot AI assistant implemented in the Express API with shared Gemini config | API typecheck | Product-recommendation UI and remaining advanced challenges |
+| 11 | Gemini AI Recommendations and Advanced Technical Challenges | Completed | 2026-12 | DoomBot chat + product recommendation endpoint in Express (`@google/genai`, server-side key, validated/rate-limited/timeout-safe, verified catalog IDs) and `/ai/recommendations` UI with real product cards, loading/empty/error states and fallback | API typecheck; web typecheck; recommendation proxy route present | Optional extra advanced challenges only if explicitly documented |
 | 12 | Testing, Security Audit and Production Deployment | Not Started | - | - | - | Automated test suite, deployment configs, and production audit |
 
 ## Detailed Stage Notes
@@ -96,4 +96,10 @@ When a stage changes status, update:
 1. The **Stage Tracker** table row.
 2. The corresponding **Detailed Stage Notes** section.
 3. `REQUIREMENTS_CHECKLIST.md` for any requirements completed/partially completed.
-4. The stage prompt file only if clarifications or corrections are required (do not rewrite history unnecessarily).
+4. The stage prompt file only if clarifications or corrections are required (do not rewrite history unnecessarily).### Stage 11 — Gemini AI Recommendations and Advanced Technical Challenges
+- **Status:** Completed
+- **Implementation Summary:** DoomBot chat (`/api/v1/ai/chat`) and product recommendations (`/api/v1/ai/recommendations`) in the Express API using `@google/genai` with a server-side `GEMINI_API_KEY`. Recommendations validate/sanitize queries, apply rate/size limits and timeouts, parse model output safely, and verify returned IDs against real approved MongoDB products (keyword fallback when AI is unavailable). Web exposes `/ai/recommendations` (query input, examples, loading, real product cards/detail links, empty/error states) via a server-side proxy that keeps `AI_API_KEY` private.
+- **Tests Performed:** API and web TypeScript checks pass; endpoints/UI wired to real catalog data.
+- **Outstanding Issues / Risks:** Advanced challenges 1-4 were delivered in earlier stages (search/pagination/aggregation/reusable auth guards); only optional extras remain.
+
+

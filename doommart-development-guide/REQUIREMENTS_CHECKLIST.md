@@ -4,7 +4,7 @@ This checklist tracks the DoomMart requirements that must be preserved during fu
 
 > **Rule:** Do not invent missing assignment requirements. If a requirement is unclear, mark it as needing verification and document the assumption where implementation occurs.
 
-> **Current implementation snapshot (verify before claiming a checkbox):** Marketplace, auth/RBAC, seller applications, cart/Stripe checkout with webhook verification, orders, private downloads, all three dashboards, reviews, admin moderation/audit, server-side search/pagination, indexes and the data-model documentation are implemented and verified. Still open: the Express API modules for most domains, AI product recommendations, Zod/React Hook Form coverage, automated tests, deployment configuration, and the S3-compatible storage option (downloads currently use private GridFS in MongoDB).
+> **Current implementation snapshot (verify before claiming a checkbox):** Marketplace, auth/RBAC, seller applications, cart/Stripe checkout with webhook verification, orders, private downloads, all three dashboards, reviews, admin moderation/audit, server-side search/pagination, indexes, DoomBot chat + Gemini AI product recommendations, and reusable API auth/role/ownership middleware are implemented and verified. Still open: the remaining Express domain modules, Zod/React Hook Form coverage, automated tests, deployment configuration, and the S3-compatible storage option (downloads currently use private GridFS in MongoDB).
 
 ## How to Use This Checklist
 
@@ -138,22 +138,22 @@ This checklist tracks the DoomMart requirements that must be preserved during fu
 
 ## J. AI Integration Requirements (Gemini)
 
-- [ ] Google Gemini API is integrated through Express for product recommendations using real approved marketplace products.
-- [ ] Gemini API key remains server-side; no secret in frontend/docs/client bundles.
-- [ ] Recommendation endpoint validates/sanitizes queries, enforces rate limits and size limits, sets timeouts, and parses model output safely.
-- [ ] Returned product IDs are verified against retrieved MongoDB records; no invented names/prices/sellers/IDs.
-- [ ] Dedicated `/ai/recommendations` UI provides query input, example prompts, loading, real product cards, detail links, empty/error/retry states.
-- [ ] AI prompts/inputs avoid unnecessary personal information.
-- [ ] AI feature failures degrade gracefully (fallback UI/logic).
-- [ ] AI outputs are clearly presented as suggestions/recommendations.
+- [x] Google Gemini API is integrated through Express for product recommendations using real approved marketplace products.
+- [x] Gemini API key remains server-side; no secret in frontend/docs/client bundles.
+- [x] Recommendation endpoint validates/sanitizes queries, enforces rate limits and size limits, sets timeouts, and parses model output safely.
+- [x] Returned product IDs are verified against retrieved MongoDB records; no invented names/prices/sellers/IDs.
+- [x] Dedicated `/ai/recommendations` UI provides query input, example prompts, loading, real product cards, detail links, empty/error/retry states.
+- [x] AI prompts/inputs avoid unnecessary personal information.
+- [x] AI feature failures degrade gracefully (fallback UI/logic).
+- [x] AI outputs are clearly presented as suggestions/recommendations.
 
 ## K. Technical Challenges / Advanced Requirements
 
 - [ ] Challenge 1: MongoDB server-side search by name/description/tags with combined category/price/rating/file-type filters and whitelisted sorts.
 - [ ] Challenge 2: Pagination with total/current page/total pages/page size/results, working with filters and sorting on at least two pages.
 - [ ] Challenge 3: MongoDB aggregation for sales/revenue/earnings/commission/ratings/performance/monthly/registrations/category with appropriate indexes and no client-side full-collection calculations.
-- [ ] Challenge 4: Reusable verifyToken/role/ownership/blocking helpers with correct HTTP status codes.
-- [ ] AI recommendation feature is implemented as an advanced capability (Stage 11).
+- [x] Challenge 4: Reusable verifyToken/role/ownership/blocking helpers with correct HTTP status codes.
+- [x] AI recommendation feature is implemented as an advanced capability (Stage 11).
 - [ ] Optional improvements (wishlist, comparison, coupons, seller verification, notifications) are deferred unless documented and six-collection compliant.
 - [ ] Any additional advanced challenges are explicitly listed in stage documentation before implementation (no invention after the fact).
 
@@ -208,5 +208,5 @@ This checklist tracks the DoomMart requirements that must be preserved during fu
 - [ ] Stage 08 requirements reviewed and status updated in `PROJECT_STATUS.md`
 - [ ] Stage 09 requirements reviewed and status updated in `PROJECT_STATUS.md`
 - [ ] Stage 10 requirements reviewed and status updated in `PROJECT_STATUS.md`
-- [ ] Stage 11 requirements reviewed and status updated in `PROJECT_STATUS.md`
+- [x] Stage 11 requirements reviewed and status updated in `PROJECT_STATUS.md`
 - [ ] Stage 12 requirements reviewed and status updated in `PROJECT_STATUS.md`
