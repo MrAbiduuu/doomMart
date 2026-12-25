@@ -37,6 +37,57 @@ function formatDate(value: string | null): string {
     : date.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
 }
 
+function DetailRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-start justify-between gap-3">
+      <dt className="shrink-0 text-muted-foreground">{label}</dt>
+      <dd className="text-right font-medium text-foreground">{value || "—"}</dd>
+    </div>
+  );
+}
+
+function PaymentDetails({ payment }: { payment: AdminPayment }) {
+  return (
+    <details className="group">
+      <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted [&::-webkit-details-marker]:hidden">
+        View details
+        <span className="text-muted-foreground transition-transform group-open:rotate-90" aria-hidden="true">
+          ›
+        </span>
+      </summary>
+      <div className="mt-2 w-72 rounded-xl border border-border bg-background p-3 text-xs shadow-sm">
+        <dl className="space-y-1.5">
+          <DetailRow label="Product" value={payment.productName} />
+          <DetailRow label="Seller" value={payment.sellerName} />
+          <DetailRow label="Buyer" value={payment.buyerName} />
+          <DetailRow label="Buyer email" value={payment.buyerEmail} />
+          <DetailRow label="Purchase date" value={formatDate(payment.createdAt)} />
+          <DetailRow label="Purchase price" value={formatAmount(payment.amount, payment.currency)} />
+          <DetailRow label="Status" value={payment.status} />
+          <DetailRow label="Order ID" value={payment.orderId} />
+          <DetailRow label="Transaction ID" value={payment.transactionId} />
+          <DetailRow label="Gateway" value={payment.gateway} />
+        </dl>
+        {payment.items.length > 1 ? (
+          <div className="mt-3 border-t border-border pt-2">
+            <p className="font-semibold text-foreground">Items</p>
+            <ul className="mt-1 space-y-1">
+              {payment.items.map((item, index) => (
+                <li key={`${item.productId ?? "item"}-${index}`} className="flex justify-between gap-2 text-muted-foreground">
+                  <span className="truncate">{item.productName}</span>
+                  <span className="shrink-0">
+                    {item.amount !== null ? formatAmount(item.amount, payment.currency) : "—"}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+      </div>
+    </details>
+  );
+}
+
 function pageHref(current: { q?: string; status?: string }, page?: number): string {
   const params = new URLSearchParams();
   if (current.q) {
@@ -64,6 +115,9 @@ function PaymentRow({ payment }: { payment: AdminPayment }) {
         <AdminStatusBadge status={payment.status} />
       </td>
       <td className="px-4 py-3 text-muted-foreground">{formatDate(payment.createdAt)}</td>
+      <td className="px-4 py-3 align-top">
+        <PaymentDetails payment={payment} />
+      </td>
     </tr>
   );
 }
@@ -156,6 +210,7 @@ export default async function AdminPaymentsPage({ searchParams }: { searchParams
                   <th className="px-4 py-3 font-medium">Amount</th>
                   <th className="px-4 py-3 font-medium">Status</th>
                   <th className="px-4 py-3 font-medium">Date</th>
+                  <th className="px-4 py-3 font-medium">Details</th>
                 </tr>
               </thead>
               <tbody>

@@ -2,6 +2,7 @@ import "server-only";
 
 import { getServerSession } from "@/lib/auth-session";
 import { getUserRole } from "@/lib/rbac";
+import { signServiceToken } from "@/lib/service-auth";
 
 export const SELLER_API_BASE_URL = (
   process.env.API_URL ||
@@ -10,9 +11,8 @@ export const SELLER_API_BASE_URL = (
 ).replace(/\/$/, "");
 
 /**
- * Derives the seller identity from the verified web session.
- * The API expects the seller API key plus the seller id/name headers
- * (same convention as the product submission proxy).
+ * Builds Authorization for the Express seller API from the verified web session.
+ * The API verifies the JWT and derives identity/role from it (no trusted ID headers).
  */
 export async function getSellerAuthHeaders(): Promise<Record<string, string> | null> {
   const session = await getServerSession();
@@ -21,17 +21,19 @@ export async function getSellerAuthHeaders(): Promise<Record<string, string> | n
     return null;
   }
 
-  return {
-    "x-doommart-seller-key": process.env.SELLER_API_KEY || "",
-    "x-seller-id": user.id,
-    "x-seller-name": user.name || user.email || "DoomMart Seller",
-  };
+  const token = signServiceToken({
+    id: user.id,
+    name: user.name ?? null,
+    email: user.email ?? null,
+    role: "seller",
+  });
+
+  return { Authorization: `Bearer ${token}` };
 }
 
 /**
- * Calls a seller-scoped endpoint on the Express API using the
- * session-derived seller identity. Throws when the caller is not
- * an authenticated seller.
+ * Calls a seller-scoped endpoint on the Express API using a verified session token.
+ * Throws when the caller is not an authenticated seller.
  */
 export async function fetchSellerApi(path: string, query?: Record<string, string>): Promise<Response> {
   const headers = await getSellerAuthHeaders();

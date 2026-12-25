@@ -213,7 +213,7 @@ export default async function ProductDetailsPage({ params }: ProductPageProps) {
               </div>
             ) : null}
 
-            <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-start">
+            <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-start">
               <BuyNowButton productName={name} productId={productKey} />
               <AddToCartButton productId={productKey} productName={name} />
               <p className="text-xs leading-5 text-muted-foreground sm:max-w-[16rem] sm:pt-2">

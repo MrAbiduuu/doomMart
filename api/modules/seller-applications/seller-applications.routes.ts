@@ -57,7 +57,7 @@ sellerApplicationsRouter.patch("/admin/:applicationId/approve", verifyAdmin, asy
   if (!app) throw new HttpError(404, "Seller application not found.");
   await db.collection("sellerapplications").updateOne(filter, { $set: { status: "approved", reviewedAt: new Date(), reviewedBy: req.auth!.id, updatedAt: new Date() } });
   if (app.userId) {
-    await db.collection("user").updateOne({ $or: [{ _id: app.userId as any }, { id: app.userId }] } as any, { $set: { role: "seller", updatedAt: new Date() } });
+    await db.collection("users").updateOne({ $or: [{ _id: app.userId as any }, { id: app.userId }] } as any, { $set: { role: "seller", updatedAt: new Date() } });
   }
   res.json(ok({ id }, "Seller application approved."));
 }));
@@ -71,4 +71,10 @@ sellerApplicationsRouter.patch("/admin/:applicationId/reject", verifyAdmin, asyn
   const result = await db.collection("sellerapplications").updateOne(filter, { $set: { status: "rejected", rejectionReason: reason, reviewedAt: new Date(), reviewedBy: req.auth!.id, updatedAt: new Date() } });
   if (result.matchedCount === 0) throw new HttpError(404, "Seller application not found.");
   res.json(ok({ id }, "Seller application rejected."));
+}));
+
+sellerApplicationsRouter.get("/admin/count", verifyAdmin, asyncHandler(async (req, res) => {
+  const db = await connectToMongoDB();
+  const count = await db.collection("sellerapplications").countDocuments({ status: "pending" });
+  res.json({ pendingCount: count });
 }));

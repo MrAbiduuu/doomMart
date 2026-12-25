@@ -38,7 +38,7 @@ dashboardRouter.get("/seller/summary", verifySeller, asyncHandler(async (req, re
 dashboardRouter.get("/admin/summary", verifyAdmin, asyncHandler(async (_req, res) => {
   const db = await connectToMongoDB();
   const [users, products, orders, payments, applications] = await Promise.all([
-    db.collection("user").countDocuments({}),
+    db.collection("users").countDocuments({}),
     db.collection("products").countDocuments({}),
     db.collection("orders").countDocuments({}),
     db.collection("payments").countDocuments({}),

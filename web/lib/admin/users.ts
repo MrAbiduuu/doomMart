@@ -245,7 +245,11 @@ export async function getAdminUsers(options: AdminUsersQuery = {}): Promise<Admi
         };
       }
 
-      return { users, total, counts, error: null };
+      // Use the API result when it has data, or when it explicitly reports a real zero.
+      if (users.length > 0 || total > 0 || counts?.total) {
+        return { users, total, counts, error: null };
+      }
+      // Fall through to direct DB when the API returns an empty/unexpected shape.
     }
   } catch {
     // Admin users endpoint unavailable: fall back to a direct, read-only query.
@@ -350,6 +354,21 @@ export async function updateAdminUserRole(
     const now = new Date();
     await users.updateOne({ _id }, { $set: { role, updatedAt: now } });
     await users.updateOne({ _id }, moderationPush({ action: "role_changed", from: currentRole, to: role, at: now }));
+
+    // When demoting FROM seller, also dismiss the seller application so the user
+    // no longer gets seller dashboard access.
+    if (currentRole === "seller" && role !== "seller") {
+      try {
+        const db = await getDb();
+        const apps = db.collection("sellerapplications");
+        const app = await apps.findOne({ userId: id });
+        if (app && app.status === "approved") {
+          await apps.updateOne({ _id: app._id }, { $set: { status: "rejected", rejectionReason: "User role changed from seller to " + role, reviewedAt: now } });
+        }
+      } catch {
+        // Ignore errors during application dismissal; the role change itself is already applied.
+      }
+    }
 
     return { ok: true, status: 200, message: `Role changed to ${role}.`, role };
   } catch {

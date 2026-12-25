@@ -13,7 +13,7 @@ type CartEntry = { productId: string; addedAt: Date };
 
 async function readCart(userId: string) {
   const db = await connectToMongoDB();
-  const user = await db.collection("user").findOne(userIdFilter(userId), { projection: { cart: 1 } });
+  const user = await db.collection("users").findOne(userIdFilter(userId), { projection: { cart: 1 } });
   const raw = Array.isArray((user as any)?.cart) ? (user as any).cart : [];
   const entries: CartEntry[] = raw
     .map((item: any) => ({ productId: String(item?.productId || "").trim(), addedAt: item?.addedAt instanceof Date ? item.addedAt : new Date() }))
@@ -51,19 +51,19 @@ cartRouter.post("/items", asyncHandler(async (req, res) => {
   if (entries.some((e) => e.productId === productId)) throw new HttpError(409, "This product is already in your cart.");
   const product = await db.collection("products").findOne({ $or: [{ _id: productId as any }, { slug: productId }] } as any);
   if (!product) throw new HttpError(404, "Product not found.");
-  await db.collection("user").updateOne(userIdFilter(req.auth!.id), { $set: { cart: [...entries, { productId, addedAt: new Date() }], updatedAt: new Date() } } as any);
+  await db.collection("users").updateOne(userIdFilter(req.auth!.id), { $set: { cart: [...entries, { productId, addedAt: new Date() }], updatedAt: new Date() } } as any);
   res.status(201).json(ok({ productId }, "Added to cart."));
 }));
 
 cartRouter.delete("/items/:productId", asyncHandler(async (req, res) => {
   const productId = param(req, "productId");
   const { db, entries } = await readCart(req.auth!.id);
-  await db.collection("user").updateOne(userIdFilter(req.auth!.id), { $set: { cart: entries.filter((e) => e.productId !== productId), updatedAt: new Date() } } as any);
+  await db.collection("users").updateOne(userIdFilter(req.auth!.id), { $set: { cart: entries.filter((e) => e.productId !== productId), updatedAt: new Date() } } as any);
   res.json(ok({ productId }, "Removed from cart."));
 }));
 
 cartRouter.delete("/", asyncHandler(async (req, res) => {
   const db = await connectToMongoDB();
-  await db.collection("user").updateOne(userIdFilter(req.auth!.id), { $set: { cart: [], updatedAt: new Date() } } as any);
+  await db.collection("users").updateOne(userIdFilter(req.auth!.id), { $set: { cart: [], updatedAt: new Date() } } as any);
   res.json(ok({ cleared: true }, "Cart cleared."));
 }));

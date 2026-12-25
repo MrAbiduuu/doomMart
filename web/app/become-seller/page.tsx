@@ -151,13 +151,13 @@ export default function BecomeSellerPage() {
         </div>
       </section>
 
-      <section className="border-t border-primary/15 bg-[#081a14]" aria-labelledby="seller-cta-heading">
+      <section className="border-t border-primary/15 bg-secondary/20" aria-labelledby="seller-cta-heading">
         <div className="mx-auto max-w-7xl px-4 py-18 sm:px-6 sm:py-20 lg:px-8">
           <Reveal y={28}>
-            <div className="relative overflow-hidden rounded-3xl border border-primary/25 bg-[linear-gradient(135deg,#0f2d23_0%,#10251e_45%,#132f27_100%)] px-6 py-10 text-center shadow-[0_24px_70px_-35px_rgba(0,0,0,0.95)] sm:px-10 sm:py-14">
+            <div className="relative overflow-hidden rounded-3xl border border-primary/25 bg-card px-6 py-10 text-center sm:px-10 sm:py-14">
               <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-                <div className="absolute -top-20 right-[-5%] h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(197,163,91,0.22),transparent_68%)] blur-2xl" />
-                <div className="absolute bottom-[-20%] left-[10%] h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(117,201,232,0.14),transparent_70%)] blur-2xl" />
+                <div className="absolute -top-20 right-[-5%] h-72 w-72 rounded-full bg-primary/10 blur-2xl" />
+                <div className="absolute bottom-[-20%] left-[10%] h-64 w-64 rounded-full bg-accent/10 blur-2xl" />
               </div>
               <div className="relative">
                 <p className="text-xs font-semibold tracking-[0.24em] text-primary uppercase">
@@ -178,7 +178,7 @@ export default function BecomeSellerPage() {
                     size="lg"
                     render={<Link href="/sign-up" />}
                     nativeButton={false}
-                    className="h-11 bg-primary px-6 text-primary-foreground shadow-[0_10px_28px_-14px_rgba(197,163,91,0.95)] hover:bg-primary/90"
+                    className="h-11 bg-primary px-6 text-primary-foreground transition-all duration-300 hover:-translate-y-0.5 hover:bg-primary/90"
                   >
                     Get started{" "}
                     <ArrowRight className="size-4" aria-hidden="true" data-icon="inline-end" />
@@ -188,7 +188,7 @@ export default function BecomeSellerPage() {
                     variant="outline"
                     render={<Link href="/contact" />}
                     nativeButton={false}
-                    className="h-11 border-primary/35 px-6 text-foreground hover:border-primary/60 hover:bg-primary/10 hover:text-primary"
+                    className="h-11 border-primary/35 px-6 transition-all hover:-translate-y-0.5 hover:border-primary/60 hover:bg-primary/10 hover:text-primary"
                   >
                     Ask a question
                   </Button>

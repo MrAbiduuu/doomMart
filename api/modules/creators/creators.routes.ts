@@ -10,7 +10,7 @@ export const creatorsRouter = Router();
 creatorsRouter.get("/", asyncHandler(async (req, res) => {
   const limit = clampInt(req.query.limit, 12, 1, 100);
   const db = await connectToMongoDB();
-  const creators = await db.collection("user").find(
+  const creators = await db.collection("users").find(
     { role: { $in: ["seller", "admin"] }, banned: { $ne: true }, blocked: { $ne: true } },
     { projection: { name: 1, image: 1, bio: 1, role: 1, createdAt: 1 } },
   ).sort({ createdAt: -1 }).limit(limit).toArray();
@@ -19,7 +19,7 @@ creatorsRouter.get("/", asyncHandler(async (req, res) => {
 
 creatorsRouter.get("/:creatorId", asyncHandler(async (req, res) => {
   const db = await connectToMongoDB();
-  const creator = await db.collection("user").findOne(userIdFilter(param(req, "creatorId")), { projection: { name: 1, image: 1, bio: 1, role: 1, createdAt: 1 } });
+  const creator = await db.collection("users").findOne(userIdFilter(param(req, "creatorId")), { projection: { name: 1, image: 1, bio: 1, role: 1, createdAt: 1 } });
   if (!creator || !["seller", "admin"].includes(String(creator.role))) throw new HttpError(404, "Creator not found.");
   res.json(ok({ ...creator, _id: String(creator._id) }));
 }));

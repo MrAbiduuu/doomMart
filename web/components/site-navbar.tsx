@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { ChevronDown, LayoutDashboard, LogOut, Menu, Moon, Search, Sun, X } from "lucide-react";
+import { ChevronDown, LayoutDashboard, LogOut, Menu, Moon, Search, Shield, Store, Sun, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Menu as DropdownMenu } from "@base-ui/react/menu";
 import { toast } from "sonner";
@@ -26,9 +26,17 @@ const navLinks = [
   { label: "Become a Seller", href: "/become-seller" },
 ] as const;
 
+type DemoRole = "admin" | "seller";
+
+const demoAccounts = [
+  { role: "admin" as const, label: "Demo Admin", icon: Shield },
+  { role: "seller" as const, label: "Demo Seller", icon: Store },
+];
+
 export function SiteNavbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [demoSignInRole, setDemoSignInRole] = useState<DemoRole | null>(null);
   const { resolvedTheme, setTheme } = useTheme();
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
@@ -37,6 +45,31 @@ export function SiteNavbar() {
   const themeLabel = isDark ? "Switch to light theme" : "Switch to dark theme";
   const ThemeIcon = isDark ? Sun : Moon;
   const user = session?.user;
+
+  async function handleDemoSignIn(role: DemoRole) {
+    setDemoSignInRole(role);
+    const label = role === "admin" ? "Demo Admin" : "Demo Seller";
+    const toastId = toast.loading(`Signing in as ${label}...`);
+    try {
+      const response = await fetch("/api/demo/sign-in", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ role }),
+      });
+      const data = (await response.json()) as { redirect?: string; error?: string };
+      if (!response.ok || !data.redirect) {
+        throw new Error(data.error || "Could not sign in to the demo account.");
+      }
+      setMobileOpen(false);
+      toast.success(`Signed in as ${label}.`, { id: toastId });
+      router.push(data.redirect);
+      router.refresh();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Demo sign-in failed.", { id: toastId });
+    } finally {
+      setDemoSignInRole(null);
+    }
+  }
 
   async function handleSignOut() {
     setSigningOut(true);
@@ -56,7 +89,7 @@ export function SiteNavbar() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-primary/20 bg-background/80 backdrop-blur-md shadow-[0_1px_0_0_rgba(197,163,91,0.14),0_10px_30px_-24px_rgba(0,0,0,0.9)]">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-6">
         <Link
           href="/"
           className="group flex items-center gap-3 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -82,19 +115,19 @@ export function SiteNavbar() {
           </div>
         </Link>
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary navigation">
+        <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Primary navigation">
           {navLinks.map((link) => (
             <Link
               key={link.href + link.label}
               href={link.href}
-              className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/70 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="rounded-md px-2 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/70 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {link.label}
             </Link>
           ))}
         </nav>
 
-        <div className="hidden items-center gap-1 lg:flex">
+        <div className="hidden items-center gap-0.5 lg:flex">
           <Button
             variant="ghost"
             size="icon"
@@ -115,7 +148,30 @@ export function SiteNavbar() {
             <Search className="size-4" aria-hidden="true" />
           </Button>
           <CartNavButton className="text-muted-foreground hover:bg-accent hover:text-primary" />
-          <div className="mx-1 h-5 w-px bg-primary/20" aria-hidden="true" />
+          <DropdownMenu.Root>
+            <DropdownMenu.Trigger className="inline-flex items-center gap-1 rounded-md px-2 py-2 text-sm font-medium text-muted-foreground outline-none transition-colors hover:bg-accent/70 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring data-[popup-open]:bg-accent/70 data-[popup-open]:text-primary">
+              Demo
+              <ChevronDown className="size-4 shrink-0" aria-hidden="true" />
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Portal>
+              <DropdownMenu.Positioner sideOffset={8} align="end" className="z-50 outline-none">
+                <DropdownMenu.Popup className="min-w-44 origin-[var(--transform-origin)] rounded-lg border border-primary/20 bg-popover p-1 text-popover-foreground shadow-[0_12px_30px_-16px_rgba(0,0,0,0.85)] outline-none transition-[transform,scale,opacity] duration-150 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0">
+                  {demoAccounts.map(({ role, label, icon: Icon }) => (
+                    <DropdownMenu.Item
+                      key={role}
+                      onClick={() => void handleDemoSignIn(role)}
+                      disabled={demoSignInRole !== null}
+                      className="flex cursor-default select-none items-center gap-2 rounded-md px-3 py-2 text-sm outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-accent data-[highlighted]:text-primary"
+                    >
+                      <Icon className="size-4" aria-hidden="true" />
+                      {demoSignInRole === role ? "Signing in..." : label}
+                    </DropdownMenu.Item>
+                  ))}
+                </DropdownMenu.Popup>
+              </DropdownMenu.Positioner>
+            </DropdownMenu.Portal>
+          </DropdownMenu.Root>
+          <div className="mx-0.5 h-5 w-px bg-primary/20" aria-hidden="true" />
           {user ? (
             <DropdownMenu.Root>
               <DropdownMenu.Trigger className="inline-flex max-w-56 items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium text-foreground/90 outline-none transition-colors hover:bg-accent/70 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring data-[popup-open]:bg-accent/70 data-[popup-open]:text-primary">
@@ -235,6 +291,31 @@ export function SiteNavbar() {
               className="flex-1"
               onClick={() => setMobileOpen(false)}
             />
+          </div>
+          <div className="mt-3 border-t border-primary/20 pt-3">
+            <DropdownMenu.Root>
+              <DropdownMenu.Trigger className="flex w-full items-center justify-between rounded-md border border-primary/20 bg-secondary/30 px-3 py-2 text-sm font-medium text-foreground outline-none transition-colors hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring data-[popup-open]:bg-accent/60">
+                <span>Demo accounts</span>
+                <ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Portal>
+                <DropdownMenu.Positioner sideOffset={8} align="start" className="z-50 outline-none">
+                  <DropdownMenu.Popup className="min-w-[var(--anchor-width)] origin-[var(--transform-origin)] rounded-lg border border-primary/20 bg-popover p-1 text-popover-foreground shadow-[0_12px_30px_-16px_rgba(0,0,0,0.85)] outline-none transition-[transform,scale,opacity] duration-150 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0">
+                    {demoAccounts.map(({ role, label, icon: Icon }) => (
+                      <DropdownMenu.Item
+                        key={role}
+                        onClick={() => void handleDemoSignIn(role)}
+                        disabled={demoSignInRole !== null}
+                        className="flex cursor-default select-none items-center gap-2 rounded-md px-3 py-2 text-sm outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-accent data-[highlighted]:text-primary"
+                      >
+                        <Icon className="size-4" aria-hidden="true" />
+                        {demoSignInRole === role ? "Signing in..." : label}
+                      </DropdownMenu.Item>
+                    ))}
+                  </DropdownMenu.Popup>
+                </DropdownMenu.Positioner>
+              </DropdownMenu.Portal>
+            </DropdownMenu.Root>
           </div>
           <div className="mt-3 flex flex-col gap-2">
             {user ? (

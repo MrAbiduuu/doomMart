@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { getServerSession } from "@/lib/auth-session";
 import { getUserRole } from "@/lib/rbac";
+import { signServiceToken } from "@/lib/service-auth";
 
 export const runtime = "nodejs";
 
@@ -12,10 +13,6 @@ export async function POST(request: Request) {
   }
 
   const apiUrl = (process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000").replace(/\/$/, "");
-  const apiKey = process.env.SELLER_API_KEY;
-  if (!apiKey) {
-    return NextResponse.json({ message: "Seller product submission is not configured." }, { status: 503 });
-  }
 
   let formData: FormData;
   try {
@@ -24,13 +21,17 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: "The product form data could not be read." }, { status: 400 });
   }
 
+  // Forward a short-lived, signed JWT; the API verifies it and derives identity/role.
+  const token = signServiceToken({
+    id: session.user.id,
+    name: session.user.name ?? null,
+    email: session.user.email ?? null,
+    role: "seller",
+  });
+
   const upstream = await fetch(`${apiUrl}/api/v1/products`, {
     method: "POST",
-    headers: {
-      "x-doommart-seller-key": apiKey,
-      "x-seller-id": session.user.id,
-      "x-seller-name": session.user.name || session.user.email || "DoomMart Seller",
-    },
+    headers: { Authorization: `Bearer ${token}` },
     body: formData,
     cache: "no-store",
   }).catch(() => null);

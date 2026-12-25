@@ -16,7 +16,7 @@ function normalizeRole(value: string): Role {
 
 async function usersCollection() {
   const db = await connectToMongoDB();
-  return db.collection("user");
+  return db.collection("users");
 }
 
 async function getPublicProfile(userId: string) {
@@ -59,6 +59,18 @@ async function updateRole(userId: string, role: string) {
   const users = await usersCollection();
   const result = await users.updateOne(userIdFilter(userId), { $set: { role: nextRole, updatedAt: new Date() } });
   if (result.matchedCount === 0) return null;
+
+  // When demoting FROM seller, also dismiss the seller application so the user
+  // no longer gets seller dashboard access.
+  if (nextRole !== "seller") {
+    const db = await connectToMongoDB();
+    const apps = db.collection("sellerapplications");
+    const app = await apps.findOne({ userId: userId, status: "approved" });
+    if (app) {
+      await apps.updateOne({ _id: app._id }, { $set: { status: "rejected", rejectionReason: "User role changed from seller to " + nextRole, reviewedAt: new Date() } });
+    }
+  }
+
   return getPublicProfile(userId);
 }
 

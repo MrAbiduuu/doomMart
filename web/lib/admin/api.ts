@@ -2,6 +2,7 @@ import "server-only";
 
 import { getServerSession } from "@/lib/auth-session";
 import { getUserRole } from "@/lib/rbac";
+import { signServiceToken } from "@/lib/service-auth";
 
 export const ADMIN_API_BASE_URL = (
   process.env.API_URL ||
@@ -10,7 +11,8 @@ export const ADMIN_API_BASE_URL = (
 ).replace(/\/$/, "");
 
 /**
- * Derives the admin identity from the verified web session.
+ * Builds Authorization for the Express admin API from the verified web session.
+ * The API verifies the JWT and derives identity/role from it (no trusted ID headers).
  */
 export async function getAdminAuthHeaders(): Promise<Record<string, string> | null> {
   const session = await getServerSession();
@@ -19,11 +21,14 @@ export async function getAdminAuthHeaders(): Promise<Record<string, string> | nu
     return null;
   }
 
-  return {
-    "x-doommart-admin-key": process.env.ADMIN_API_KEY || "",
-    "x-admin-id": user.id,
-    "x-admin-name": user.name || user.email || "DoomMart Admin",
-  };
+  const token = signServiceToken({
+    id: user.id,
+    name: user.name ?? null,
+    email: user.email ?? null,
+    role: "admin",
+  });
+
+  return { Authorization: `Bearer ${token}` };
 }
 
 export async function fetchAdminApi(path: string, query?: Record<string, string>): Promise<Response> {
