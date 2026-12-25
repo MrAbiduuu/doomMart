@@ -1,4 +1,3 @@
-import { timingSafeEqual } from "node:crypto";
 import type { Request, Response } from "express";
 import productsService, { parseProductMultipart } from "./products.service.ts";
 
@@ -24,17 +23,11 @@ const getProductById = async (req: Request, res: Response) => {
 };
 
 const createProduct = async (req: Request, res: Response) => {
-  const expectedKey = process.env.SELLER_API_KEY;
-  const receivedKey = req.header("x-doommart-seller-key") || "";
-  if (!expectedKey || expectedKey.length !== receivedKey.length || !timingSafeEqual(Buffer.from(expectedKey), Buffer.from(receivedKey))) {
-    res.status(401).json({ message: "Unauthorized seller product request." });
-    return;
-  }
-
-  const sellerId = req.header("x-seller-id")?.trim();
-  const sellerName = req.header("x-seller-name")?.trim();
-  if (!sellerId || !sellerName) {
-    res.status(400).json({ message: "Seller identity is required." });
+  // Identity comes from the verified JWT/session (verifySeller middleware).
+  const sellerId = req.auth?.id;
+  const sellerName = req.auth?.name || req.auth?.email || "DoomMart Seller";
+  if (!sellerId) {
+    res.status(401).json({ message: "Authentication required." });
     return;
   }
   if (!Buffer.isBuffer(req.body)) {

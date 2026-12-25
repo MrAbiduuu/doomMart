@@ -11,8 +11,8 @@ const paramId = (req: Request): string => {
 };
 
 const adminIdentity = (req: Request): AdminIdentity => ({
-  id: req.header("x-admin-id")?.trim() || "unknown-admin",
-  name: req.header("x-admin-name")?.trim() || "DoomMart Admin",
+  id: req.auth?.id || "unknown-admin",
+  name: req.auth?.name || req.auth?.email || "DoomMart Admin",
 });
 
 const updateProductStatus = async (req: Request, res: Response) => {
