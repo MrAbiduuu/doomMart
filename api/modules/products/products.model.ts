@@ -10,7 +10,7 @@ export interface ProductModerationEntry {
   at: Date;
 }
 
-export interface Product {
+export interface Product extends Record<string, unknown> {
   _id?: ObjectId | string;
   name: string;
   slug: string;

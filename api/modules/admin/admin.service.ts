@@ -3,8 +3,8 @@ import { collection } from "../../src/config/database/db.ts";
 import type { Product } from "../products/products.model.ts";
 import type { AdminIdentity, AdminProductStatus } from "./admin.model.ts";
 
-const productsCollection = collection.collection<Product>("products");
-const privateFiles = new GridFSBucket(collection, { bucketName: "privateProductFiles" });
+const productsCollection = () => collection.collection<Product>("products");
+const privateFiles = () => new GridFSBucket(collection.db(), { bucketName: "privateProductFiles" });
 
 const publicProjection = { digitalFileId: 0, digitalFileName: 0 } as const;
 
@@ -35,33 +35,33 @@ const updateProductStatus = async (
       updatedAt: new Date(),
       ...(status === "rejected" ? { rejectionReason: reason } : {}),
     },
-    $push: { moderationHistory: moderationEntry(status, reason, admin) },
+    $push: { moderationHistory: moderationEntry(status, reason, admin) as any },
   };
   if (status !== "rejected") {
     update.$unset = { rejectionReason: "" };
   }
 
-  const result = await productsCollection.updateOne(filter, update);
+  const result = await productsCollection().updateOne(filter, update as any);
   if (result.matchedCount === 0) {
     return null;
   }
-  return productsCollection.findOne(filter, { projection: publicProjection });
+  return productsCollection().findOne(filter, { projection: publicProjection });
 };
 
 const archiveProduct = async (id: string, admin: AdminIdentity): Promise<Product | null> => {
   const filter = productFilter(id);
-  const result = await productsCollection.updateOne(filter, {
+  const result = await productsCollection().updateOne(filter, {
     $set: { status: "archived", updatedAt: new Date() },
-    $push: { moderationHistory: moderationEntry("archived", undefined, admin) },
-  });
+    $push: { moderationHistory: moderationEntry("archived", undefined, admin) as any },
+  } as any);
   if (result.matchedCount === 0) {
     return null;
   }
-  return productsCollection.findOne(filter, { projection: publicProjection });
+  return productsCollection().findOne(filter, { projection: publicProjection });
 };
 
 const deleteProduct = async (id: string): Promise<Product | null> => {
-  const product = await productsCollection.findOne(productFilter(id));
+  const product = await productsCollection().findOne(productFilter(id));
   if (!product) {
     return null;
   }
@@ -70,11 +70,11 @@ const deleteProduct = async (id: string): Promise<Product | null> => {
   if (fileId) {
     const objectId = typeof fileId === "string" ? (ObjectId.isValid(fileId) ? new ObjectId(fileId) : null) : fileId;
     if (objectId) {
-      await privateFiles.delete(objectId).catch(() => undefined);
+      await privateFiles().delete(objectId).catch(() => undefined);
     }
   }
 
-  await productsCollection.deleteOne({ _id: product._id });
+  await productsCollection().deleteOne({ _id: product._id });
   return product;
 };
 

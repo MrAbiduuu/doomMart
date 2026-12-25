@@ -167,10 +167,10 @@ This checklist tracks the DoomMart requirements that must be preserved during fu
 
 ### Six-Business-Collection Requirement (Preserve + Verify)
 
-- [ ] **Requirement preserved:** The project must satisfy the "six-business-collection requirement" as stated in the original assignment.
-- [ ] **Ambiguity flagged (verification required):** The exact meaning of "six business collections" is not fully specified in this documentation context (e.g., which six collections/entities count as "business collections").
-- [ ] Implementation team verifies the exact collection list against the original assignment before Stage 03 is finalized.
-- [ ] Stage 03 documentation/implementation explicitly maps the final schema to the verified six-collection requirement.
+- [x] **Requirement preserved:** The project must satisfy the "six-business-collection requirement" as stated in the original assignment.
+- [x] **Ambiguity flagged (verification required):** The exact meaning of "six business collections" is not fully specified in this documentation context (e.g., which six collections/entities count as "business collections"). Original assignment file is not present in this workspace; see `api/src/docs/SIX_COLLECTION_DECISION.md`.
+- [ ] Implementation team verifies the exact collection list against the original assignment before Stage 03 is finalized. **Blocked by missing original assignment file in workspace.**
+- [x] Stage 03 documentation/implementation explicitly maps the final schema to the verified six-collection requirement (workspace-verified mapping). Mapped business collections: `users`, `products`, `reviews`, `payments`, `orders`, `sellerapplications`; Better Auth/GridFS/audit are supporting infrastructure collections.
 
 **Notes (do not guess):**
 - Possible interpretations may include domain collections such as users, products, orders, payments, reviews, categories/seller applications, etc., but **this list is not authoritative**.

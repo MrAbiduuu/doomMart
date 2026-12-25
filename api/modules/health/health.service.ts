@@ -1,9 +1,14 @@
-import type { Healths } from "./health.model.ts";
+import { getDb } from "../../src/config/database/db.ts";
 
-const getAllHealths = (): Healths => {
-  return { message: "This IS Health Route" };
+const getHealth = async () => {
+  const db = await getDb();
+  await db.command({ ping: 1 });
+  return {
+    service: "doommart-api",
+    status: "ok",
+    database: "connected",
+    timestamp: new Date().toISOString(),
+  };
 };
 
-export default {
-  getAllHealths,
-};
+export default { getHealth };
